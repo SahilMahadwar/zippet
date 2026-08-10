@@ -1,0 +1,44 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  '@ai-sdk/google': ^3.0.101
+  '@better-auth/expo': ^1.6.25
+  '@mastra/auth': ^1.1.2
+  '@mastra/client-js': ^1.34.0
+  '@mastra/core': ^1.53.0
+  '@mastra/duckdb': ^1.5.1
+  '@mastra/libsql': ^1.17.1
+  '@mastra/memory': ^1.23.1
+  '@mastra/observability': ^1.16.2
+  '@mastra/react': ^1.3.2
+  '@orpc/client': ^1.14.10
+  '@orpc/openapi': ^1.14.10
+  '@orpc/server': ^1.14.10
+  '@orpc/zod': ^1.14.10
+  '@types/node': ^26.1.1
+  better-auth: ^1.6.25
+  dotenv: ^17.4.2
+  drizzle-orm: 0.45.2
+  hono: ^4.12.32
+  mastra: ^1.20.2
+  tsdown: ^0.22.14
+  typescript: ^6.0.3
+  wrangler: ^4.114.0
+  zod: ^4.4.3
+
+# The mastra packages publish on "latest" and would be blocked by a release-age
+# floor if one is ever configured; excluding them keeps apps/mastra installable.
+minimumReleaseAgeExclude:
+  - mastra
+  - '@mastra/*'
+
+# apps/mastra needs these postinstall builds to run. Removing them leaves an
+# install that succeeds and then fails at runtime.
+allowBuilds:
+  esbuild: true
+  sharp: true
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

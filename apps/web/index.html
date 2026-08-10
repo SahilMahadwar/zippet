@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Moss</title>
+    <!--
+      Owns the whole pre-paint theme state: mode, scheme and accent.
+
+      next-themes ships its own blocking script, but renders it as a React
+      element — which only reaches the document as pre-paint HTML under SSR.
+      This is a client-only SPA, so that element is created at mount time and,
+      being `dangerouslySetInnerHTML`, never executes at all. Without the block
+      below the page paints light before React mounts and then snaps to dark.
+
+      Keys and defaults must stay in step with `src/routes/__root.tsx`
+      (`ThemeProvider`) and `src/components/theme/appearance-provider.tsx`.
+      next-themes re-applies the same mode on mount, which is a no-op.
+    -->
+    <script>
+      try {
+        var root = document.documentElement;
+
+        var theme = localStorage.getItem("moss-ui-theme") || "dark";
+        if (theme === "system") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        if (theme === "dark") root.classList.add("dark");
+        // Mirrors next-themes' enableColorScheme, so native controls and
+        // scrollbars don't paint light either.
+        root.style.colorScheme = theme;
+
+        var scheme = localStorage.getItem("moss:scheme");
+        var accent = localStorage.getItem("moss:accent");
+        if (scheme && scheme !== "default") root.dataset.scheme = scheme;
+        if (accent && accent !== "sky") root.dataset.accent = accent;
+      } catch (error) {
+        // Storage can be blocked outright; the defaults still render.
+      }
+    </script>
+  </head>
+
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

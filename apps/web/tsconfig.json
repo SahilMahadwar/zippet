@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "esModuleInterop": true,
+    "jsx": "react-jsx",
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": ["vite/client"],
+    "rootDirs": ["."],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "ignoreDeprecations": "6.0"
+  },
+  // `archive/` is shelved code, not built code: its route files reference
+  // routes that no longer exist in `routeTree.gen.ts`, so compiling them would
+  // fail. Nothing in `src` imports it, so it never reaches the bundle either.
+  "exclude": ["archive", "dist"],
+  "references": [{ "path": "../server" }]
+}

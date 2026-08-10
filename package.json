@@ -1,0 +1,39 @@
+{
+  "name": "moss",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web,mastra,ext -c blue,green,magenta,yellow \"cd apps/server && pnpm run dev\" \"cd apps/web && pnpm run dev\" \"cd apps/mastra && pnpm run dev\" \"cd apps/ext && pnpm run dev\"",
+    "build": "turbo build -F '!mastra'",
+    "build:mastra": "turbo -F mastra build",
+    "build:production": "turbo -F server build:production",
+    "deploy": "turbo -F server deploy",
+    "deploy:production": "turbo -F server deploy:production",
+    "check-types": "turbo check-types",
+    "dev:web": "turbo -F web dev",
+    "dev:server": "turbo -F server dev",
+    "dev:mastra": "turbo -F mastra dev",
+    "dev:ext": "turbo -F ext dev",
+    "db:generate": "turbo -F server db:generate",
+    "db:push:local": "turbo -F server db:push:local",
+    "db:studio": "turbo -F server db:studio",
+    "db:studio:production": "turbo -F server db:studio:production",
+    "db:migrate:local": "turbo -F server db:migrate:local",
+    "db:migrate:remote": "turbo -F server db:migrate:remote",
+    "db:migrate:production": "turbo -F server db:migrate:production",
+    "cf-typegen": "turbo -F server cf-typegen"
+  },
+  "dependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "tsdown": "^0.22.14",
+    "turbo": "^2.10.7"
+  },
+  "packageManager": "pnpm@10.17.1"
+}

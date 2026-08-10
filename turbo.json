@@ -1,0 +1,92 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
+    // web depends on server only for types, which resolve straight from
+    // source (server's "types" points at ./src/types/index.ts), so it needs
+    // no build of its own upstream. Clearing ^build here breaks the cycle
+    // that would otherwise form with server#build below.
+    "web#build": {
+      "dependsOn": [],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
+    // The worker serves the SPA out of ../web/dist, so wrangler needs those
+    // assets on disk before it can even dry-run.
+    "server#build": {
+      "dependsOn": ["web#build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
+    // Same asset requirement as server#build, just dry-running the production
+    // environment instead of the top-level (dev) one.
+    "server#build:production": {
+      "dependsOn": ["web#build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"]
+    },
+    // `mastra build` emits to .mastra/, not dist/, so the generic build task's
+    // outputs would cache nothing. It has no workspace deps, hence no dependsOn.
+    "mastra#build": {
+      "dependsOn": [],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": [".mastra/**"]
+    },
+    // Deploys and remote migrations have external side effects, so they must
+    // never be cached. No "dependsOn" here: the server's deploy scripts build
+    // the SPA themselves, and adding one would build it twice.
+    "deploy": {
+      "cache": false
+    },
+    "deploy:production": {
+      "cache": false
+    },
+    "db:migrate:production": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "check-types": {
+      "dependsOn": ["^check-types"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:push:local": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:studio": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:studio:production": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:generate": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:migrate:local": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:migrate:remote": {
+      "cache": false,
+      "persistent": true
+    },
+    "cf-typegen": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

@@ -1,0 +1,176 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { authClient } from "@/lib/auth-client";
+import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { ChevronsUpDown, LayoutDashboard, LogOut, Sparkles } from "lucide-react";
+
+export function DashboardLayoutV2() {
+  const location = useLocation();
+
+  return (
+    <TooltipProvider>
+      {/*
+        `h-svh overflow-hidden` — not just the primitive's `min-h-svh`. The chat
+        surface below is a `flex-1 min-h-0` chain ending in a scroll viewport,
+        and none of that can resolve without a definite height somewhere above
+        it: the list would grow instead of scroll, pushing the composer off the
+        bottom and stretching the wallpaper layer. `svh` rather than `dvh` to
+        match the sidebar's own `h-svh`, and so the composer stays above a
+        mobile toolbar instead of under it.
+      */}
+      <SidebarProvider className="h-svh overflow-hidden">
+        <Sidebar collapsible="icon" variant="inset">
+          <SidebarHeader>
+            <SidebarMenu>
+              <SidebarMenuItem className="flex items-center gap-2">
+                <SidebarMenuButton
+                  asChild
+                  tooltip="Moss"
+                  className="group-data-[collapsible=icon]:hidden"
+                >
+                  <Link to="/">
+                    <Sparkles className="text-primary" />
+                    <span className="font-heading text-base font-semibold tracking-tight">
+                      Moss
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+                <SidebarTrigger className="ml-auto" />
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarHeader>
+
+          <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={location.pathname === "/"}
+                      tooltip="Dashboard"
+                    >
+                      <Link to="/">
+                        <LayoutDashboard />
+                        <span>Dashboard</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+
+          {/*
+            Only `NavUser` here. A plain `Button` in this footer would keep its
+            full width when the sidebar collapses to the icon rail, because the
+            `group-data-[collapsible=icon]` rules that shrink rows live on
+            `SidebarMenuButton`, not on `Button`.
+          */}
+          <SidebarFooter>
+            <NavUser />
+          </SidebarFooter>
+        </Sidebar>
+
+        <SidebarInset className="overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <Outlet />
+          </div>
+        </SidebarInset>
+      </SidebarProvider>
+    </TooltipProvider>
+  );
+}
+
+function NavUser() {
+  const { data: session } = authClient.useSession();
+  const navigate = useNavigate();
+
+  const email = session?.user.email ?? "";
+  const name = session?.user.name || email;
+  const initials = (name.trim().charAt(0) || "?").toUpperCase();
+
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton
+              size="lg"
+              tooltip={email}
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+            >
+              <Avatar className="size-8 rounded-lg">
+                <AvatarImage
+                  src={`https://api.dicebear.com/9.x/glass/svg?seed=${email}`}
+                  alt={name}
+                />
+                <AvatarFallback className="rounded-lg">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <div className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">{name}</span>
+              </div>
+              <ChevronsUpDown className="ml-auto" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
+            side="right"
+            align="end"
+            sideOffset={4}
+          >
+            <DropdownMenuLabel className="font-normal">
+              <div className="flex items-center gap-2">
+                <Avatar className="size-8 rounded-lg">
+                  <AvatarImage
+                    src={`https://api.dicebear.com/9.x/glass/svg?seed=${email}`}
+                    alt={name}
+                  />
+                  <AvatarFallback className="rounded-lg">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="truncate text-sm">{email}</span>
+              </div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={async () => {
+                await authClient.signOut();
+                navigate({ to: "/login" });
+              }}
+            >
+              <LogOut />
+              <span>Log out</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}

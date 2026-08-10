@@ -1,0 +1,77 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "moss",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-07-27",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "assets": {
+    "directory": "../web/dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"],
+  },
+
+  // Blank values below are per-project placeholders — fill them in (and create
+  // the matching Cloudflare resources) before the first deploy. `database_id`
+  // in particular must be a real D1 id or `wrangler deploy` fails.
+  "vars": {
+    "NODE_ENV": "development",
+
+    "VITE_SERVER_URL": "",
+
+    // The *.workers.dev URL this worker deploys to.
+    "BETTER_AUTH_URL": "",
+
+    "MASTRA_URL": "http://localhost:4111",
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "moss-dev",
+      "database_id": "548d7c7a-c6a0-49e9-a38e-e0518e65c978",
+      "migrations_dir": "./src/db/migrations",
+    },
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "moss-dev-r2",
+    },
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.01,
+  },
+
+  "env": {
+    // `vars`, `d1_databases` and `r2_buckets` are NOT inherited from the top
+    // level — every binding has to be repeated here.
+    "production": {
+      "routes": [{ "pattern": "moss.sahil.id", "custom_domain": true }],
+      "vars": {
+        "NODE_ENV": "production",
+        "VITE_SERVER_URL": "",
+        "BETTER_AUTH_URL": "https://moss.sahil.id",
+
+        "MASTRA_URL": "",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "moss-prd",
+          "database_id": "d589f92f-ff82-4182-aec9-71cebecbae99",
+          "migrations_dir": "./src/db/migrations",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "moss-prd-r2",
+        },
+      ],
+    },
+  },
+}
