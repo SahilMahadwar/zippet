@@ -26,6 +26,7 @@ import {
 import z from "zod";
 import { canonicalizeUrl } from "../lib/canonical-url";
 import { MAX_BULK_IDS } from "../lib/constants";
+import { enrichOne } from "../lib/enrichment";
 import { protectedProcedure } from "../lib/orpc";
 
 const MAX_PAGE_SIZE = 100;
@@ -89,6 +90,7 @@ export const saveRouter = {
         .returning();
 
       if (created) {
+        context.waitUntil(enrichOne(created.id));
         return { save: created, alreadySaved: false };
       }
 
@@ -108,7 +110,30 @@ export const saveRouter = {
       const [reinserted] = await db.insert(save).values(values).returning();
 
       if (!reinserted) throw new ORPCError("INTERNAL_SERVER_ERROR");
+      context.waitUntil(enrichOne(reinserted.id));
       return { save: reinserted, alreadySaved: false };
+    }),
+
+  regenerate: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .handler(async ({ input, context }) => {
+      const [reset] = await db
+        .update(save)
+        .set({
+          enrichmentStatus: "pending",
+          enrichmentAttempts: 0,
+          enrichmentError: null,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(eq(save.id, input.id), eq(save.userId, context.session.user.id)),
+        )
+        .returning();
+
+      if (!reset) throw new ORPCError("NOT_FOUND");
+
+      context.waitUntil(enrichOne(reset.id, { immediate: true }));
+      return { id: reset.id, enrichmentStatus: reset.enrichmentStatus };
     }),
 
   update: protectedProcedure

@@ -41,6 +41,14 @@
       "bucket_name": "moss-dev-r2",
     },
   ],
+  // Catches up on saves whose enrichment never ran. Whether it does anything is
+  // gated by ENRICHMENT_SWEEP_ENABLED, so the trigger firing is harmless on its
+  // own. Note `wrangler dev` does not fire crons — POST to
+  // /cdn-cgi/handler/scheduled to run one by hand.
+  "triggers": {
+    "crons": ["*/5 * * * *"],
+  },
+
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.01,
@@ -72,6 +80,9 @@
           "bucket_name": "moss-prd-r2",
         },
       ],
+      "triggers": {
+        "crons": ["*/5 * * * *"],
+      },
     },
   },
 }

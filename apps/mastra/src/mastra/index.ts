@@ -9,12 +9,15 @@ import {
   SensitiveDataFilter,
 } from '@mastra/observability';
 import { agent } from './agents/agent';
+import { enrichmentAgent } from './agents/enrichment-agent';
 import { proxyAuth, studioAuth } from './lib/auth';
 import { startScheduleTool, stopScheduleTool } from './tools/schedule-tools';
 import { webFetchTool } from './tools/web-fetch-tool';
+import { enrichSaveWorkflow } from './workflows/enrich-save';
 
 export const mastra = new Mastra({
-  agents: { agent },
+  agents: { agent, enrichmentAgent },
+  workflows: { enrichSave: enrichSaveWorkflow },
   tools: { startScheduleTool, stopScheduleTool, webFetchTool },
   server: {
     /**

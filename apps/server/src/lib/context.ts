@@ -12,6 +12,10 @@ export async function createContext({ context }: CreateContextOptions) {
 
   return {
     session,
+
+    waitUntil: (promise: Promise<unknown>) => {
+      context.executionCtx.waitUntil(promise);
+    },
   };
 }
 

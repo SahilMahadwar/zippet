@@ -15,6 +15,11 @@ const schema = z.object({
   // Mastra agent service, reached through the /api/agent/* proxy.
   MASTRA_URL: z.url(),
   MASTRA_PROXY_SECRET: z.string().min(32),
+
+  ENRICHMENT_SWEEP_ENABLED: z.stringbool().default(false),
+  ENRICHMENT_BATCH_SIZE: z.coerce.number().int().min(1).max(50).default(5),
+
+  ENRICHMENT_DAILY_LIMIT: z.coerce.number().int().min(0).default(200),
 });
 
 export const serverEnv = schema.parse(env);

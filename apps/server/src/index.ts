@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { ALLOWED_ORIGINS, isExtensionOrigin } from "@/lib/constants";
 import { createContext } from "@/lib/context";
+import { sweep } from "@/lib/enrichment";
 import { IS_PRODUCTION, serverEnv } from "@/lib/env";
 import { appRouter } from "@/routers";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
@@ -216,4 +217,14 @@ app.get("/api", (c) => {
   return c.text("OK");
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+
+  scheduled: (async (_event, _env, ctx) => {
+    ctx.waitUntil(
+      sweep().catch((error) => {
+        console.error("[enrichment-sweep]", error);
+      }),
+    );
+  }) satisfies ExportedHandlerScheduledHandler,
+};
