@@ -17,6 +17,7 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -24,11 +25,33 @@ import {
 } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { authClient } from "@/lib/auth-client";
+import { orpc } from "@/utils/orpc";
+import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { ChevronsUpDown, LayoutDashboard, LogOut, Sparkles } from "lucide-react";
+import {
+  ChevronsUpDown,
+  BookOpen,
+  Clock,
+  FolderTree,
+  Hash,
+  Library,
+  LogOut,
+  Settings,
+  Sparkles,
+} from "lucide-react";
+
+const NAV_SECTIONS = [
+  { to: "/", label: "Library", icon: Library, count: "all" },
+  { to: "/recent", label: "Recently added", icon: Clock, count: "recent" },
+  { to: "/to-read", label: "To-read queue", icon: BookOpen, count: "toRead" },
+  { to: "/collections", label: "Smart Collections", icon: Sparkles },
+  { to: "/folders", label: "Folders", icon: FolderTree },
+  { to: "/tags", label: "Tags", icon: Hash },
+] as const;
 
 export function DashboardLayoutV2() {
   const location = useLocation();
+  const counts = useQuery(orpc.save.counts.queryOptions());
 
   return (
     <TooltipProvider>
@@ -65,20 +88,35 @@ export function DashboardLayoutV2() {
 
           <SidebarContent>
             <SidebarGroup>
+              <SidebarGroupLabel>Library</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={location.pathname === "/"}
-                      tooltip="Dashboard"
-                    >
-                      <Link to="/">
-                        <LayoutDashboard />
-                        <span>Dashboard</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  {NAV_SECTIONS.map((section) => {
+                    const count =
+                      "count" in section
+                        ? counts.data?.[section.count]
+                        : undefined;
+
+                    return (
+                      <SidebarMenuItem key={section.to}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={location.pathname === section.to}
+                          tooltip={section.label}
+                        >
+                          <Link to={section.to}>
+                            <section.icon />
+                            <span>{section.label}</span>
+                          </Link>
+                        </SidebarMenuButton>
+                        {count ? (
+                          <SidebarMenuBadge className="tabular-nums">
+                            {count.toLocaleString()}
+                          </SidebarMenuBadge>
+                        ) : null}
+                      </SidebarMenuItem>
+                    );
+                  })}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -159,6 +197,12 @@ function NavUser() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link to="/settings">
+                <Settings />
+                <span>Settings</span>
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={async () => {
                 await authClient.signOut();
