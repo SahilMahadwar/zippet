@@ -8,6 +8,13 @@
       "when": 1785146873106,
       "tag": "0000_deep_crystal",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1786380673956,
+      "tag": "0001_cultured_thunderbolts",
+      "breakpoints": true
     }
   ]
 }

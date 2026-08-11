@@ -1,5 +1,6 @@
 import type { RouterClient } from "@orpc/server";
 import { protectedProcedure, publicProcedure } from "../lib/orpc";
+import { saveRouter } from "./save";
 import { todoRouter } from "./todo";
 
 export const appRouter = {
@@ -13,6 +14,7 @@ export const appRouter = {
     };
   }),
 
+  save: saveRouter,
   todo: todoRouter,
 };
 export type AppRouter = typeof appRouter;
