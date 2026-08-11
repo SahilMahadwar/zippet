@@ -5,8 +5,22 @@ import {
   save,
   sourceDataSchema,
 } from "@/db/schema/save";
-import { and, asc, count, desc, eq, gt, gte, like, lt, or } from "drizzle-orm";
+import { ORPCError } from "@orpc/server";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  like,
+  lt,
+  ne,
+  or,
+} from "drizzle-orm";
 import z from "zod";
+import { canonicalizeUrl } from "../lib/canonical-url";
 import { protectedProcedure } from "../lib/orpc";
 
 const MAX_PAGE_SIZE = 100;
@@ -41,28 +55,32 @@ export const saveRouter = {
         previewText: z.string().optional(),
         previewImageUrl: z.string().optional(),
         sourceData: sourceDataSchema.optional(),
+        canonicalHint: z.string().optional(),
       }),
     )
     .handler(async ({ input, context }) => {
       const userId = context.session.user.id;
+      const canonicalUrl = canonicalizeUrl(input.url, {
+        sourceType: input.sourceType,
+        canonicalHint: input.canonicalHint,
+      });
 
-      // Saving must never wait on AI — enrichment picks this up out of band.
+      const values = {
+        userId,
+        sourceType: input.sourceType,
+        url: input.url,
+        canonicalUrl,
+        title: input.title,
+        author: input.author,
+        previewText: input.previewText,
+        previewImageUrl: input.previewImageUrl,
+        sourceData: input.sourceData,
+      };
+
       const [created] = await db
         .insert(save)
-        .values({
-          userId,
-          sourceType: input.sourceType,
-          url: input.url,
-          canonicalUrl: input.url,
-          title: input.title,
-          author: input.author,
-          previewText: input.previewText,
-          previewImageUrl: input.previewImageUrl,
-          sourceData: input.sourceData,
-        })
-        .onConflictDoNothing({
-          target: [save.userId, save.canonicalUrl],
-        })
+        .values(values)
+        .onConflictDoNothing({ target: [save.userId, save.canonicalUrl] })
         .returning();
 
       if (created) {
@@ -73,10 +91,60 @@ export const saveRouter = {
       const [existing] = await db
         .select()
         .from(save)
-        .where(and(eq(save.userId, userId), eq(save.canonicalUrl, input.url)))
+        .where(
+          and(eq(save.userId, userId), eq(save.canonicalUrl, canonicalUrl)),
+        )
         .limit(1);
 
-      return { save: existing, alreadySaved: true };
+      if (existing) {
+        return { save: existing, alreadySaved: true };
+      }
+
+      const [reinserted] = await db.insert(save).values(values).returning();
+
+      if (!reinserted) throw new ORPCError("INTERNAL_SERVER_ERROR");
+      return { save: reinserted, alreadySaved: false };
+    }),
+
+  update: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        status: z.enum(SAVE_STATUSES).optional(),
+        isFavorite: z.boolean().optional(),
+      }),
+    )
+    .handler(async ({ input, context }) => {
+      const [updated] = await db
+        .update(save)
+        .set({
+          ...(input.status ? { status: input.status } : {}),
+          ...(input.isFavorite === undefined
+            ? {}
+            : { isFavorite: input.isFavorite }),
+          updatedAt: new Date(),
+        })
+        .where(
+          and(eq(save.id, input.id), eq(save.userId, context.session.user.id)),
+        )
+        .returning();
+
+      if (!updated) throw new ORPCError("NOT_FOUND");
+      return updated;
+    }),
+
+  remove: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .handler(async ({ input, context }) => {
+      const [deleted] = await db
+        .delete(save)
+        .where(
+          and(eq(save.id, input.id), eq(save.userId, context.session.user.id)),
+        )
+        .returning({ id: save.id });
+
+      if (!deleted) throw new ORPCError("NOT_FOUND");
+      return { id: deleted.id };
     }),
 
   list: protectedProcedure
@@ -85,6 +153,8 @@ export const saveRouter = {
         limit: z.number().int().min(1).max(MAX_PAGE_SIZE).default(50),
         cursor: z.string().optional(),
         status: z.enum(SAVE_STATUSES).optional(),
+
+        includeArchived: z.boolean().default(false),
         sourceTypes: z.array(z.enum(SOURCE_TYPES)).optional(),
         favoritesOnly: z.boolean().optional(),
         savedWithinDays: z.number().int().positive().optional(),
@@ -97,6 +167,8 @@ export const saveRouter = {
       const filters = [eq(save.userId, userId)];
 
       if (input.status) filters.push(eq(save.status, input.status));
+      else if (!input.includeArchived)
+        filters.push(ne(save.status, "archived"));
       if (input.favoritesOnly) filters.push(eq(save.isFavorite, true));
       if (input.sourceTypes?.length) {
         filters.push(
@@ -186,11 +258,18 @@ export const saveRouter = {
       db
         .select({ n: count() })
         .from(save)
-        .where(and(eq(save.userId, userId), gte(save.savedAt, since))),
+        .where(
+          and(
+            eq(save.userId, userId),
+            ne(save.status, "archived"),
+            gte(save.savedAt, since),
+          ),
+        ),
     ]);
 
     const counts = {
       all: 0,
+      library: 0,
       inbox: 0,
       toRead: 0,
       archived: 0,
@@ -200,10 +279,14 @@ export const saveRouter = {
 
     for (const row of rows) {
       counts.all += row.n;
+      if (row.status === "archived") {
+        counts.archived += row.n;
+        continue;
+      }
+      counts.library += row.n;
       if (row.isFavorite) counts.favorites += row.n;
       if (row.status === "inbox") counts.inbox += row.n;
       if (row.status === "to_read") counts.toRead += row.n;
-      if (row.status === "archived") counts.archived += row.n;
     }
 
     return counts;
