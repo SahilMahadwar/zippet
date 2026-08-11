@@ -36,6 +36,11 @@ lerna-debug.log*
 # Turbo
 .turbo
 
+
+.wrangler
+.mastra
+.dev.vars
+
 # Better-T-Stack
 .alchemy
 
@@ -78,7 +83,12 @@ web-ext.config.ts
 *.sln
 *.sw?
 
+# Local-only, deliberately never pushed. `docs/` holds working notes (including
+# the per-lane handoff notes) and `archive/` the shelved chat surface. Both live
+# in this working copy alone — which also means neither appears in a
+# `git worktree` checkout, since those carry tracked files only.
 docs
 examples
 archive
 watchrift
+apps/web/archive
