@@ -25,5 +25,11 @@ export default defineConfig({
     action: {
       default_title: "Open Moss",
     },
+    commands: {
+      "save-page": {
+        suggested_key: { default: "Ctrl+Shift+S", mac: "Command+Shift+S" },
+        description: "Save the current page to Moss",
+      },
+    },
   },
 });

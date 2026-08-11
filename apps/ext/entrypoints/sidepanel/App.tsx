@@ -1,9 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
-import { orpc, queryClient } from "@/lib/orpc";
-import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/orpc";
 import { Loader2 } from "lucide-react";
+import { SavePanel } from "./save-panel";
 import { SignIn } from "./sign-in";
 
 export default function App() {
@@ -43,33 +42,7 @@ export default function App() {
         </Button>
       </div>
 
-      <PrivateData />
+      <SavePanel />
     </div>
-  );
-}
-
-/**
- * Round-trips a `protectedProcedure` through oRPC. If this renders, the session
- * cookie survived the cross-site hop from `chrome-extension://` to the API —
- * which is the whole point of the SameSite=None change on the server.
- */
-function PrivateData() {
-  const { data, error, isPending } = useQuery(
-    orpc.privateData.queryOptions(),
-  );
-
-  return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle className="text-sm">API</CardTitle>
-      </CardHeader>
-      <CardContent className="text-sm">
-        {isPending && (
-          <Loader2 className="text-muted-foreground size-4 animate-spin" />
-        )}
-        {error && <p className="text-destructive">{error.message}</p>}
-        {data && <p className="text-muted-foreground">{data.message}</p>}
-      </CardContent>
-    </Card>
   );
 }
