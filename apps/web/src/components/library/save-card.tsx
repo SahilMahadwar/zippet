@@ -1,13 +1,17 @@
+import { FolderPicker } from "@/components/folders/folder-picker";
 import { SaveStatusMenu } from "@/components/library/save-status-menu";
+import { TagPicker } from "@/components/tags/tag-picker";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { SaveMutations } from "@/hooks/use-save-mutations";
+import type { TagMutations } from "@/hooks/use-tag-mutations";
 import { SOURCE_META } from "@/lib/source";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -16,23 +20,30 @@ import {
   CircleDashed,
   Download,
   ExternalLink,
+  FolderInput,
   Star,
   Tag,
 } from "lucide-react";
-import type { Save } from "server";
+import { memo } from "react";
+import type { FolderListItem, Save } from "server";
 
-const UPCOMING_ACTIONS = [
-  { icon: Tag, label: "Tag" },
-  { icon: Download, label: "Export" },
-];
-
-export function SaveCard({
+export const SaveCard = memo(function SaveCard({
   save,
   mutations,
+  tagMutations,
+  folders,
+  assignedTagIds,
+  selected,
+  onSelect,
   onOpenDetail,
 }: {
   save: Save;
   mutations: SaveMutations;
+  tagMutations: TagMutations;
+  folders: FolderListItem[];
+  assignedTagIds?: readonly string[];
+  selected: boolean;
+  onSelect: (id: string, extendRange: boolean) => void;
   onOpenDetail: (save: Save) => void;
 }) {
   const source = SOURCE_META[save.sourceType];
@@ -40,16 +51,38 @@ export function SaveCard({
   const isEnriched = save.enrichmentStatus === "ready" && save.summary;
 
   return (
-    <Card size="sm" className="gap-3">
+    <Card
+      size="sm"
+      className={cn("gap-3", selected && "border-primary bg-primary/5")}
+      onMouseDownCapture={(event) => {
+        if (event.shiftKey) event.preventDefault();
+      }}
+      onClickCapture={(event) => {
+        if (!event.shiftKey && !event.metaKey && !event.ctrlKey) return;
+
+        if ((event.target as HTMLElement).closest("a")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onSelect(save.id, event.shiftKey);
+      }}
+    >
       <CardHeader>
         <div className="flex items-center gap-2 text-muted-foreground text-xs">
+          <Checkbox
+            checked={selected}
+            aria-label={selected ? "Deselect save" : "Select save"}
+            onClick={(event) => onSelect(save.id, event.shiftKey)}
+          />
           <Badge variant="outline">
             <SourceIcon />
             {source.label}
           </Badge>
           {save.author ? <span className="truncate">{save.author}</span> : null}
           <span aria-hidden>·</span>
-          <time dateTime={save.savedAt.toString()} className="whitespace-nowrap">
+          <time
+            dateTime={save.savedAt.toString()}
+            className="whitespace-nowrap"
+          >
             {formatDistanceToNow(new Date(save.savedAt), { addSuffix: true })}
           </time>
           {save.status === "archived" ? (
@@ -106,29 +139,47 @@ export function SaveCard({
           <FavoriteButton save={save} mutations={mutations} />
           <SaveStatusMenu save={save} mutations={mutations} />
 
-          {UPCOMING_ACTIONS.map((action) => (
-            <Tooltip key={action.label}>
-              {/* Disabled buttons fire no pointer events, hence the wrapper. */}
-              <TooltipTrigger asChild>
-                <span>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    disabled
-                    aria-label={action.label}
-                  >
-                    <action.icon />
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{action.label} — coming soon</TooltipContent>
-            </Tooltip>
-          ))}
+          <TagPicker
+            saveIds={[save.id]}
+            assignedTagIds={assignedTagIds}
+            mutations={tagMutations}
+          >
+            <Button variant="ghost" size="icon-sm" aria-label="Tag">
+              <Tag />
+            </Button>
+          </TagPicker>
+
+          <FolderPicker
+            folders={folders}
+            includeNone
+            onSelect={(folderId) => mutations.moveToFolder(save, folderId)}
+          >
+            <Button variant="ghost" size="icon-sm" aria-label="Move to folder">
+              <FolderInput />
+            </Button>
+          </FolderPicker>
+
+          <Tooltip>
+            {/* Disabled buttons fire no pointer events, hence the wrapper. */}
+            <TooltipTrigger asChild>
+              <span>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  disabled
+                  aria-label="Export"
+                >
+                  <Download />
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>Export</TooltipContent>
+          </Tooltip>
         </div>
       </CardContent>
     </Card>
   );
-}
+});
 
 export function FavoriteButton({
   save,

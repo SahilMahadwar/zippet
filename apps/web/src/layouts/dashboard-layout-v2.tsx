@@ -1,3 +1,4 @@
+import { FolderTreeNav } from "@/components/folders/folder-tree-nav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -96,16 +97,26 @@ export function DashboardLayoutV2() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {NAV_SECTIONS.map((section) => {
+                    if (section.to === "/folders") {
+                      return <FolderTreeNav key={section.to} />;
+                    }
+
                     const count =
                       "count" in section
                         ? counts.data?.[section.count]
                         : undefined;
 
+                    const isActive =
+                      section.to === "/"
+                        ? location.pathname === "/"
+                        : location.pathname === section.to ||
+                          location.pathname.startsWith(`${section.to}/`);
+
                     return (
                       <SidebarMenuItem key={section.to}>
                         <SidebarMenuButton
                           asChild
-                          isActive={location.pathname === section.to}
+                          isActive={isActive}
                           tooltip={section.label}
                         >
                           <Link to={section.to}>

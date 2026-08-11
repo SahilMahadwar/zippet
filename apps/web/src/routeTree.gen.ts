@@ -13,14 +13,17 @@ import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
 import { Route as DashboardArchiveRouteImport } from './routes/_dashboard/archive'
-import { Route as DashboardCollectionsRouteImport } from './routes/_dashboard/collections'
 import { Route as DashboardFavoritesRouteImport } from './routes/_dashboard/favorites'
-import { Route as DashboardFoldersRouteImport } from './routes/_dashboard/folders'
 import { Route as DashboardRecentRouteImport } from './routes/_dashboard/recent'
 import { Route as DashboardSettingsRouteImport } from './routes/_dashboard/settings'
-import { Route as DashboardTagsRouteImport } from './routes/_dashboard/tags'
 import { Route as DashboardToReadRouteImport } from './routes/_dashboard/to-read'
 import { Route as DashboardWelcomeRouteImport } from './routes/_dashboard/welcome'
+import { Route as DashboardCollectionsIndexRouteImport } from './routes/_dashboard/collections/index'
+import { Route as DashboardCollectionsCollectionIdRouteImport } from './routes/_dashboard/collections/$collectionId'
+import { Route as DashboardFoldersIndexRouteImport } from './routes/_dashboard/folders/index'
+import { Route as DashboardFoldersFolderIdRouteImport } from './routes/_dashboard/folders/$folderId'
+import { Route as DashboardTagsIndexRouteImport } from './routes/_dashboard/tags/index'
+import { Route as DashboardTagsTagIdRouteImport } from './routes/_dashboard/tags/$tagId'
 
 const DashboardRoute = DashboardRouteImport.update({
   id: '/_dashboard',
@@ -41,19 +44,9 @@ const DashboardArchiveRoute = DashboardArchiveRouteImport.update({
   path: '/archive',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardCollectionsRoute = DashboardCollectionsRouteImport.update({
-  id: '/collections',
-  path: '/collections',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const DashboardFavoritesRoute = DashboardFavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardFoldersRoute = DashboardFoldersRouteImport.update({
-  id: '/folders',
-  path: '/folders',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardRecentRoute = DashboardRecentRouteImport.update({
@@ -66,11 +59,6 @@ const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardTagsRoute = DashboardTagsRouteImport.update({
-  id: '/tags',
-  path: '/tags',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const DashboardToReadRoute = DashboardToReadRouteImport.update({
   id: '/to-read',
   path: '/to-read',
@@ -81,47 +69,89 @@ const DashboardWelcomeRoute = DashboardWelcomeRouteImport.update({
   path: '/welcome',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardCollectionsIndexRoute =
+  DashboardCollectionsIndexRouteImport.update({
+    id: '/collections/',
+    path: '/collections/',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardCollectionsCollectionIdRoute =
+  DashboardCollectionsCollectionIdRouteImport.update({
+    id: '/collections/$collectionId',
+    path: '/collections/$collectionId',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardFoldersIndexRoute = DashboardFoldersIndexRouteImport.update({
+  id: '/folders/',
+  path: '/folders/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardFoldersFolderIdRoute =
+  DashboardFoldersFolderIdRouteImport.update({
+    id: '/folders/$folderId',
+    path: '/folders/$folderId',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardTagsIndexRoute = DashboardTagsIndexRouteImport.update({
+  id: '/tags/',
+  path: '/tags/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardTagsTagIdRoute = DashboardTagsTagIdRouteImport.update({
+  id: '/tags/$tagId',
+  path: '/tags/$tagId',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
   '/login': typeof LoginRoute
   '/archive': typeof DashboardArchiveRoute
-  '/collections': typeof DashboardCollectionsRoute
   '/favorites': typeof DashboardFavoritesRoute
-  '/folders': typeof DashboardFoldersRoute
   '/recent': typeof DashboardRecentRoute
   '/settings': typeof DashboardSettingsRoute
-  '/tags': typeof DashboardTagsRoute
   '/to-read': typeof DashboardToReadRoute
   '/welcome': typeof DashboardWelcomeRoute
+  '/collections/$collectionId': typeof DashboardCollectionsCollectionIdRoute
+  '/folders/$folderId': typeof DashboardFoldersFolderIdRoute
+  '/tags/$tagId': typeof DashboardTagsTagIdRoute
+  '/collections/': typeof DashboardCollectionsIndexRoute
+  '/folders/': typeof DashboardFoldersIndexRoute
+  '/tags/': typeof DashboardTagsIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/archive': typeof DashboardArchiveRoute
-  '/collections': typeof DashboardCollectionsRoute
   '/favorites': typeof DashboardFavoritesRoute
-  '/folders': typeof DashboardFoldersRoute
   '/recent': typeof DashboardRecentRoute
   '/settings': typeof DashboardSettingsRoute
-  '/tags': typeof DashboardTagsRoute
   '/to-read': typeof DashboardToReadRoute
   '/welcome': typeof DashboardWelcomeRoute
   '/': typeof DashboardIndexRoute
+  '/collections/$collectionId': typeof DashboardCollectionsCollectionIdRoute
+  '/folders/$folderId': typeof DashboardFoldersFolderIdRoute
+  '/tags/$tagId': typeof DashboardTagsTagIdRoute
+  '/collections': typeof DashboardCollectionsIndexRoute
+  '/folders': typeof DashboardFoldersIndexRoute
+  '/tags': typeof DashboardTagsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_dashboard': typeof DashboardRouteWithChildren
   '/login': typeof LoginRoute
   '/_dashboard/archive': typeof DashboardArchiveRoute
-  '/_dashboard/collections': typeof DashboardCollectionsRoute
   '/_dashboard/favorites': typeof DashboardFavoritesRoute
-  '/_dashboard/folders': typeof DashboardFoldersRoute
   '/_dashboard/recent': typeof DashboardRecentRoute
   '/_dashboard/settings': typeof DashboardSettingsRoute
-  '/_dashboard/tags': typeof DashboardTagsRoute
   '/_dashboard/to-read': typeof DashboardToReadRoute
   '/_dashboard/welcome': typeof DashboardWelcomeRoute
   '/_dashboard/': typeof DashboardIndexRoute
+  '/_dashboard/collections/$collectionId': typeof DashboardCollectionsCollectionIdRoute
+  '/_dashboard/folders/$folderId': typeof DashboardFoldersFolderIdRoute
+  '/_dashboard/tags/$tagId': typeof DashboardTagsTagIdRoute
+  '/_dashboard/collections/': typeof DashboardCollectionsIndexRoute
+  '/_dashboard/folders/': typeof DashboardFoldersIndexRoute
+  '/_dashboard/tags/': typeof DashboardTagsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -129,41 +159,50 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/archive'
-    | '/collections'
     | '/favorites'
-    | '/folders'
     | '/recent'
     | '/settings'
-    | '/tags'
     | '/to-read'
     | '/welcome'
+    | '/collections/$collectionId'
+    | '/folders/$folderId'
+    | '/tags/$tagId'
+    | '/collections/'
+    | '/folders/'
+    | '/tags/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/archive'
-    | '/collections'
     | '/favorites'
-    | '/folders'
     | '/recent'
     | '/settings'
-    | '/tags'
     | '/to-read'
     | '/welcome'
     | '/'
+    | '/collections/$collectionId'
+    | '/folders/$folderId'
+    | '/tags/$tagId'
+    | '/collections'
+    | '/folders'
+    | '/tags'
   id:
     | '__root__'
     | '/_dashboard'
     | '/login'
     | '/_dashboard/archive'
-    | '/_dashboard/collections'
     | '/_dashboard/favorites'
-    | '/_dashboard/folders'
     | '/_dashboard/recent'
     | '/_dashboard/settings'
-    | '/_dashboard/tags'
     | '/_dashboard/to-read'
     | '/_dashboard/welcome'
     | '/_dashboard/'
+    | '/_dashboard/collections/$collectionId'
+    | '/_dashboard/folders/$folderId'
+    | '/_dashboard/tags/$tagId'
+    | '/_dashboard/collections/'
+    | '/_dashboard/folders/'
+    | '/_dashboard/tags/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -201,25 +240,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardArchiveRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/_dashboard/collections': {
-      id: '/_dashboard/collections'
-      path: '/collections'
-      fullPath: '/collections'
-      preLoaderRoute: typeof DashboardCollectionsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/_dashboard/favorites': {
       id: '/_dashboard/favorites'
       path: '/favorites'
       fullPath: '/favorites'
       preLoaderRoute: typeof DashboardFavoritesRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/_dashboard/folders': {
-      id: '/_dashboard/folders'
-      path: '/folders'
-      fullPath: '/folders'
-      preLoaderRoute: typeof DashboardFoldersRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/_dashboard/recent': {
@@ -236,13 +261,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/_dashboard/tags': {
-      id: '/_dashboard/tags'
-      path: '/tags'
-      fullPath: '/tags'
-      preLoaderRoute: typeof DashboardTagsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/_dashboard/to-read': {
       id: '/_dashboard/to-read'
       path: '/to-read'
@@ -257,33 +275,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardWelcomeRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/collections/': {
+      id: '/_dashboard/collections/'
+      path: '/collections'
+      fullPath: '/collections/'
+      preLoaderRoute: typeof DashboardCollectionsIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/collections/$collectionId': {
+      id: '/_dashboard/collections/$collectionId'
+      path: '/collections/$collectionId'
+      fullPath: '/collections/$collectionId'
+      preLoaderRoute: typeof DashboardCollectionsCollectionIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/folders/': {
+      id: '/_dashboard/folders/'
+      path: '/folders'
+      fullPath: '/folders/'
+      preLoaderRoute: typeof DashboardFoldersIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/folders/$folderId': {
+      id: '/_dashboard/folders/$folderId'
+      path: '/folders/$folderId'
+      fullPath: '/folders/$folderId'
+      preLoaderRoute: typeof DashboardFoldersFolderIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/tags/': {
+      id: '/_dashboard/tags/'
+      path: '/tags'
+      fullPath: '/tags/'
+      preLoaderRoute: typeof DashboardTagsIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/tags/$tagId': {
+      id: '/_dashboard/tags/$tagId'
+      path: '/tags/$tagId'
+      fullPath: '/tags/$tagId'
+      preLoaderRoute: typeof DashboardTagsTagIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
 interface DashboardRouteChildren {
   DashboardArchiveRoute: typeof DashboardArchiveRoute
-  DashboardCollectionsRoute: typeof DashboardCollectionsRoute
   DashboardFavoritesRoute: typeof DashboardFavoritesRoute
-  DashboardFoldersRoute: typeof DashboardFoldersRoute
   DashboardRecentRoute: typeof DashboardRecentRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
-  DashboardTagsRoute: typeof DashboardTagsRoute
   DashboardToReadRoute: typeof DashboardToReadRoute
   DashboardWelcomeRoute: typeof DashboardWelcomeRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardCollectionsCollectionIdRoute: typeof DashboardCollectionsCollectionIdRoute
+  DashboardFoldersFolderIdRoute: typeof DashboardFoldersFolderIdRoute
+  DashboardTagsTagIdRoute: typeof DashboardTagsTagIdRoute
+  DashboardCollectionsIndexRoute: typeof DashboardCollectionsIndexRoute
+  DashboardFoldersIndexRoute: typeof DashboardFoldersIndexRoute
+  DashboardTagsIndexRoute: typeof DashboardTagsIndexRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardArchiveRoute: DashboardArchiveRoute,
-  DashboardCollectionsRoute: DashboardCollectionsRoute,
   DashboardFavoritesRoute: DashboardFavoritesRoute,
-  DashboardFoldersRoute: DashboardFoldersRoute,
   DashboardRecentRoute: DashboardRecentRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
-  DashboardTagsRoute: DashboardTagsRoute,
   DashboardToReadRoute: DashboardToReadRoute,
   DashboardWelcomeRoute: DashboardWelcomeRoute,
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardCollectionsCollectionIdRoute: DashboardCollectionsCollectionIdRoute,
+  DashboardFoldersFolderIdRoute: DashboardFoldersFolderIdRoute,
+  DashboardTagsTagIdRoute: DashboardTagsTagIdRoute,
+  DashboardCollectionsIndexRoute: DashboardCollectionsIndexRoute,
+  DashboardFoldersIndexRoute: DashboardFoldersIndexRoute,
+  DashboardTagsIndexRoute: DashboardTagsIndexRoute,
 }
 
 const DashboardRouteWithChildren = DashboardRoute._addFileChildren(

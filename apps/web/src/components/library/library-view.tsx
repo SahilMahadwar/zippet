@@ -1,9 +1,10 @@
-import { SaveCard } from "@/components/library/save-card";
-import { SaveDetailSheet } from "@/components/library/save-detail-sheet";
 import {
   LibraryToolbar,
   type LibrarySort,
 } from "@/components/library/library-toolbar";
+import { SaveCard } from "@/components/library/save-card";
+import { SaveDetailSheet } from "@/components/library/save-detail-sheet";
+import { SelectionToolbar } from "@/components/library/selection-toolbar";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -16,11 +17,13 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useSaveMutations } from "@/hooks/use-save-mutations";
+import { useSelection } from "@/hooks/use-selection";
+import { useTagMutations } from "@/hooks/use-tag-mutations";
 import { orpc } from "@/utils/orpc";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, type LinkProps } from "@tanstack/react-router";
-import { Inbox, type LucideIcon, SearchX } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Inbox, SearchX, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Save, SaveStatus, SourceType } from "server";
 
 const PAGE_SIZE = 50;
@@ -30,6 +33,10 @@ export type LibraryFilter = {
   status?: SaveStatus;
   savedWithinDays?: number;
   favoritesOnly?: boolean;
+  tagIds?: string[];
+  collectionId?: string;
+
+  folderId?: string | null;
 };
 
 export type EmptyState = {
@@ -57,6 +64,7 @@ export function LibraryView({
   const [detail, setDetail] = useState<Save | null>(null);
 
   const mutations = useSaveMutations(filter);
+  const tagMutations = useTagMutations(filter);
 
   useEffect(() => {
     const timer = setTimeout(
@@ -84,6 +92,17 @@ export function LibraryView({
   const items = saves.data?.pages.flatMap((page) => page.items) ?? [];
   const total = saves.data?.pages[0]?.total ?? 0;
   const isFiltered = Boolean(debouncedQuery) || sourceTypes.length > 0;
+
+  const selection = useSelection(items);
+  const { clear: clearSelection } = selection;
+
+  const folders = useQuery(orpc.folder.list.queryOptions());
+  const folderItems = useMemo(() => folders.data?.items ?? [], [folders.data]);
+
+  // A bulk action must never reach rows the user can no longer see.
+  useEffect(() => {
+    clearSelection();
+  }, [debouncedQuery, sourceTypes, sort, clearSelection]);
 
   const clearFilters = () => {
     setQuery("");
@@ -152,11 +171,26 @@ export function LibraryView({
           </Empty>
         ) : (
           <div className="flex flex-col gap-3">
+            {selection.count > 0 ? (
+              <SelectionToolbar
+                selection={selection}
+                mutations={mutations}
+                tagMutations={tagMutations}
+                filter={filter}
+                loadedCount={items.length}
+              />
+            ) : null}
+
             {items.map((save) => (
               <SaveCard
                 key={save.id}
                 save={save}
                 mutations={mutations}
+                tagMutations={tagMutations}
+                folders={folderItems}
+                assignedTagIds={filter.tagIds}
+                selected={selection.selected.has(save.id)}
+                onSelect={selection.select}
                 onOpenDetail={setDetail}
               />
             ))}
