@@ -1,4 +1,5 @@
 import { SaveCard } from "@/components/library/save-card";
+import { SaveDetailSheet } from "@/components/library/save-detail-sheet";
 import {
   LibraryToolbar,
   type LibrarySort,
@@ -6,6 +7,7 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
@@ -13,11 +15,13 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
+import { useSaveMutations } from "@/hooks/use-save-mutations";
 import { orpc } from "@/utils/orpc";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Inbox } from "lucide-react";
+import { Link, type LinkProps } from "@tanstack/react-router";
+import { Inbox, type LucideIcon, SearchX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { SaveStatus, SourceType } from "server";
+import type { Save, SaveStatus, SourceType } from "server";
 
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 200;
@@ -28,23 +32,31 @@ export type LibraryFilter = {
   favoritesOnly?: boolean;
 };
 
+export type EmptyState = {
+  icon?: LucideIcon;
+  title: string;
+  description: string;
+  action?: { label: string; to: LinkProps["to"] };
+};
+
 export function LibraryView({
   title,
   description,
   filter,
-  emptyTitle,
-  emptyDescription,
+  empty,
 }: {
   title: string;
   description: string;
   filter: LibraryFilter;
-  emptyTitle: string;
-  emptyDescription: string;
+  empty: EmptyState;
 }) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [sourceTypes, setSourceTypes] = useState<SourceType[]>([]);
   const [sort, setSort] = useState<LibrarySort>("newest");
+  const [detail, setDetail] = useState<Save | null>(null);
+
+  const mutations = useSaveMutations(filter);
 
   useEffect(() => {
     const timer = setTimeout(
@@ -71,8 +83,15 @@ export function LibraryView({
 
   const items = saves.data?.pages.flatMap((page) => page.items) ?? [];
   const total = saves.data?.pages[0]?.total ?? 0;
-  const isFiltered =
-    Boolean(debouncedQuery) || sourceTypes.length > 0;
+  const isFiltered = Boolean(debouncedQuery) || sourceTypes.length > 0;
+
+  const clearFilters = () => {
+    setQuery("");
+    setDebouncedQuery("");
+    setSourceTypes([]);
+  };
+
+  const EmptyIcon = empty.icon ?? Inbox;
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -108,22 +127,38 @@ export function LibraryView({
           <Empty className="border">
             <EmptyHeader>
               <EmptyMedia variant="icon">
-                <Inbox />
+                {isFiltered ? <SearchX /> : <EmptyIcon />}
               </EmptyMedia>
               <EmptyTitle>
-                {isFiltered ? "No saves match those filters" : emptyTitle}
+                {isFiltered ? "No saves match those filters" : empty.title}
               </EmptyTitle>
               <EmptyDescription>
                 {isFiltered
-                  ? "Clear the search or source chips to see everything again."
-                  : emptyDescription}
+                  ? "Nothing here matches the search or source chips."
+                  : empty.description}
               </EmptyDescription>
             </EmptyHeader>
+            <EmptyContent>
+              {isFiltered ? (
+                <Button variant="outline" onClick={clearFilters}>
+                  Clear filters
+                </Button>
+              ) : empty.action ? (
+                <Button variant="outline" asChild>
+                  <Link to={empty.action.to}>{empty.action.label}</Link>
+                </Button>
+              ) : null}
+            </EmptyContent>
           </Empty>
         ) : (
           <div className="flex flex-col gap-3">
             {items.map((save) => (
-              <SaveCard key={save.id} save={save} />
+              <SaveCard
+                key={save.id}
+                save={save}
+                mutations={mutations}
+                onOpenDetail={setDetail}
+              />
             ))}
             <LoadMore
               hasNextPage={saves.hasNextPage}
@@ -135,6 +170,12 @@ export function LibraryView({
           </div>
         )}
       </div>
+
+      <SaveDetailSheet
+        save={detail}
+        mutations={mutations}
+        onOpenChange={(open) => !open && setDetail(null)}
+      />
     </div>
   );
 }

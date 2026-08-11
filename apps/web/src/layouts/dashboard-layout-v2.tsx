@@ -29,8 +29,9 @@ import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import {
-  ChevronsUpDown,
+  Archive,
   BookOpen,
+  ChevronsUpDown,
   Clock,
   FolderTree,
   Hash,
@@ -38,15 +39,18 @@ import {
   LogOut,
   Settings,
   Sparkles,
+  Star,
 } from "lucide-react";
 
 const NAV_SECTIONS = [
-  { to: "/", label: "Library", icon: Library, count: "all" },
+  { to: "/", label: "Library", icon: Library, count: "library" },
   { to: "/recent", label: "Recently added", icon: Clock, count: "recent" },
   { to: "/to-read", label: "To-read queue", icon: BookOpen, count: "toRead" },
+  { to: "/favorites", label: "Favorites", icon: Star, count: "favorites" },
   { to: "/collections", label: "Smart Collections", icon: Sparkles },
   { to: "/folders", label: "Folders", icon: FolderTree },
   { to: "/tags", label: "Tags", icon: Hash },
+  { to: "/archive", label: "Archive", icon: Archive, count: "archived" },
 ] as const;
 
 export function DashboardLayoutV2() {

@@ -1,3 +1,4 @@
+import { SaveStatusMenu } from "@/components/library/save-status-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,18 +7,34 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import type { SaveMutations } from "@/hooks/use-save-mutations";
 import { SOURCE_META } from "@/lib/source";
+import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
-import { CircleDashed, Download, ExternalLink, Star, Tag } from "lucide-react";
+import {
+  Archive,
+  CircleDashed,
+  Download,
+  ExternalLink,
+  Star,
+  Tag,
+} from "lucide-react";
 import type { Save } from "server";
 
 const UPCOMING_ACTIONS = [
-  { icon: Star, label: "Favorite" },
   { icon: Tag, label: "Tag" },
   { icon: Download, label: "Export" },
 ];
 
-export function SaveCard({ save }: { save: Save }) {
+export function SaveCard({
+  save,
+  mutations,
+  onOpenDetail,
+}: {
+  save: Save;
+  mutations: SaveMutations;
+  onOpenDetail: (save: Save) => void;
+}) {
   const source = SOURCE_META[save.sourceType];
   const SourceIcon = source.icon;
   const isEnriched = save.enrichmentStatus === "ready" && save.summary;
@@ -35,8 +52,22 @@ export function SaveCard({ save }: { save: Save }) {
           <time dateTime={save.savedAt.toString()} className="whitespace-nowrap">
             {formatDistanceToNow(new Date(save.savedAt), { addSuffix: true })}
           </time>
+          {save.status === "archived" ? (
+            <Badge variant="secondary">
+              <Archive />
+              Archived
+            </Badge>
+          ) : null}
         </div>
-        <CardTitle className="truncate">{save.title}</CardTitle>
+        <CardTitle className="truncate">
+          <button
+            type="button"
+            onClick={() => onOpenDetail(save)}
+            className="text-left hover:underline"
+          >
+            {save.title}
+          </button>
+        </CardTitle>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-3">
@@ -72,6 +103,9 @@ export function SaveCard({ save }: { save: Save }) {
             </a>
           </Button>
 
+          <FavoriteButton save={save} mutations={mutations} />
+          <SaveStatusMenu save={save} mutations={mutations} />
+
           {UPCOMING_ACTIONS.map((action) => (
             <Tooltip key={action.label}>
               {/* Disabled buttons fire no pointer events, hence the wrapper. */}
@@ -93,5 +127,32 @@ export function SaveCard({ save }: { save: Save }) {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+export function FavoriteButton({
+  save,
+  mutations,
+}: {
+  save: Save;
+  mutations: SaveMutations;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={save.isFavorite ? "Remove from favorites" : "Favorite"}
+          aria-pressed={save.isFavorite}
+          onClick={() => mutations.setFavorite(save, !save.isFavorite)}
+        >
+          <Star className={cn(save.isFavorite && "fill-current")} />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        {save.isFavorite ? "Remove from favorites" : "Favorite"}
+      </TooltipContent>
+    </Tooltip>
   );
 }

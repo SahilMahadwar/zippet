@@ -1,10 +1,13 @@
+import { Button } from "@/components/ui/button";
 import {
   Empty,
+  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 
 export function UpcomingSection({
@@ -38,6 +41,11 @@ export function UpcomingSection({
             <EmptyTitle>{emptyTitle}</EmptyTitle>
             <EmptyDescription>{emptyDescription}</EmptyDescription>
           </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" asChild>
+              <Link to="/">Browse all saves</Link>
+            </Button>
+          </EmptyContent>
         </Empty>
       </div>
     </div>
