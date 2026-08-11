@@ -15,6 +15,13 @@
       "when": 1786380673956,
       "tag": "0001_cultured_thunderbolts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1786447959576,
+      "tag": "0002_unusual_stephen_strange",
+      "breakpoints": true
     }
   ]
 }

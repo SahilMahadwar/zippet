@@ -7,6 +7,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 import z from "zod";
 import { user } from "./auth";
+import { folder } from "./folder";
 
 export const SOURCE_TYPES = [
   "linkedin",
@@ -84,7 +85,7 @@ export const save = sqliteTable(
 
     sourceType: text("source_type", { enum: SOURCE_TYPES }).notNull(),
     url: text("url").notNull(),
-    // Holds the URL as captured — the normalization rules aren't settled yet.
+    // Normalized on the way in, so every capture path collapses to the same row.
     canonicalUrl: text("canonical_url").notNull(),
 
     title: text("title").notNull(),
@@ -105,6 +106,9 @@ export const save = sqliteTable(
     isFavorite: integer("is_favorite", { mode: "boolean" })
       .notNull()
       .default(false),
+    folderId: text("folder_id").references(() => folder.id, {
+      onDelete: "set null",
+    }),
 
     savedAt: integer("saved_at", { mode: "timestamp" })
       .notNull()
@@ -124,6 +128,7 @@ export const save = sqliteTable(
       table.status,
       table.savedAt,
     ),
+    index("save_user_folder_idx").on(table.userId, table.folderId),
     // Not user-scoped like the others: the enrichment pipeline drains globally.
     index("save_enrichment_status_idx").on(
       table.enrichmentStatus,

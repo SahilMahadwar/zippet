@@ -1,3 +1,5 @@
+export const MAX_BULK_IDS = 500;
+
 /**
  * Origins of the browser extension's pages (`apps/ext`). The side panel runs on
  * `chrome-extension://<id>`, which is a different site from the API, so Better

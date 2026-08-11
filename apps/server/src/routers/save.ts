@@ -1,10 +1,12 @@
 import { db } from "@/db";
+import { saveCollection } from "@/db/schema/collection";
 import {
   SAVE_STATUSES,
   SOURCE_TYPES,
   save,
   sourceDataSchema,
 } from "@/db/schema/save";
+import { saveTag } from "@/db/schema/tag";
 import { ORPCError } from "@orpc/server";
 import {
   and,
@@ -14,6 +16,8 @@ import {
   eq,
   gt,
   gte,
+  inArray,
+  isNull,
   like,
   lt,
   ne,
@@ -21,6 +25,7 @@ import {
 } from "drizzle-orm";
 import z from "zod";
 import { canonicalizeUrl } from "../lib/canonical-url";
+import { MAX_BULK_IDS } from "../lib/constants";
 import { protectedProcedure } from "../lib/orpc";
 
 const MAX_PAGE_SIZE = 100;
@@ -147,6 +152,25 @@ export const saveRouter = {
       return { id: deleted.id };
     }),
 
+  bulkUpdate: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.string()).min(1).max(MAX_BULK_IDS),
+        status: z.enum(SAVE_STATUSES).optional(),
+        isFavorite: z.boolean().optional(),
+        folderId: z.string().nullable().optional(),
+      }),
+    )
+    .handler(async (): Promise<{ updated: number }> => {
+      throw new ORPCError("NOT_IMPLEMENTED");
+    }),
+
+  bulkRemove: protectedProcedure
+    .input(z.object({ ids: z.array(z.string()).min(1).max(MAX_BULK_IDS) }))
+    .handler(async (): Promise<{ deleted: number }> => {
+      throw new ORPCError("NOT_IMPLEMENTED");
+    }),
+
   list: protectedProcedure
     .input(
       z.object({
@@ -158,6 +182,9 @@ export const saveRouter = {
         sourceTypes: z.array(z.enum(SOURCE_TYPES)).optional(),
         favoritesOnly: z.boolean().optional(),
         savedWithinDays: z.number().int().positive().optional(),
+        tagIds: z.array(z.string()).optional(),
+        collectionId: z.string().optional(),
+        folderId: z.string().nullable().optional(),
         q: z.string().optional(),
         sort: z.enum(["newest", "oldest"]).default("newest"),
       }),
@@ -180,6 +207,36 @@ export const saveRouter = {
           Date.now() - input.savedWithinDays * 24 * 60 * 60 * 1000,
         );
         filters.push(gte(save.savedAt, since));
+      }
+
+      if (input.tagIds?.length) {
+        filters.push(
+          inArray(
+            save.id,
+            db
+              .select({ saveId: saveTag.saveId })
+              .from(saveTag)
+              .where(inArray(saveTag.tagId, input.tagIds)),
+          ),
+        );
+      }
+      if (input.collectionId) {
+        filters.push(
+          inArray(
+            save.id,
+            db
+              .select({ saveId: saveCollection.saveId })
+              .from(saveCollection)
+              .where(eq(saveCollection.collectionId, input.collectionId)),
+          ),
+        );
+      }
+      if (input.folderId !== undefined) {
+        filters.push(
+          input.folderId === null
+            ? isNull(save.folderId)
+            : eq(save.folderId, input.folderId),
+        );
       }
       if (input.q?.trim()) {
         const term = `%${input.q.trim()}%`;
