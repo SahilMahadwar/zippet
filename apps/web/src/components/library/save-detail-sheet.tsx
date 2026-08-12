@@ -1,3 +1,4 @@
+import { MembershipChips } from "@/components/library/membership-chips";
 import { FavoriteButton } from "@/components/library/save-card";
 import { SaveStatusMenu } from "@/components/library/save-status-menu";
 import { Badge } from "@/components/ui/badge";
@@ -14,14 +15,14 @@ import type { SaveMutations } from "@/hooks/use-save-mutations";
 import { SOURCE_META } from "@/lib/source";
 import { format } from "date-fns";
 import { CircleDashed, ExternalLink } from "lucide-react";
-import type { Save } from "server";
+import type { Save, SaveListItem } from "server";
 
 export function SaveDetailSheet({
   save,
   mutations,
   onOpenChange,
 }: {
-  save: Save | null;
+  save: SaveListItem | null;
   mutations: SaveMutations;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -38,7 +39,7 @@ function SaveDetail({
   save,
   mutations,
 }: {
-  save: Save;
+  save: SaveListItem;
   mutations: SaveMutations;
 }) {
   const source = SOURCE_META[save.sourceType];
@@ -82,7 +83,7 @@ function SaveDetail({
       ) : null}
 
       {save.enrichmentStatus === "ready" && save.summary ? (
-        <p className="text-sm">{save.summary}</p>
+        <p className="whitespace-pre-line text-sm">{save.summary}</p>
       ) : (
         <Badge variant="secondary" className="w-fit text-muted-foreground">
           <CircleDashed />
@@ -97,6 +98,8 @@ function SaveDetail({
           {save.previewText}
         </p>
       ) : null}
+
+      <MembershipChips save={save} />
 
       <Separator />
       <SourceFields save={save} />

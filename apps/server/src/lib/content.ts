@@ -69,6 +69,18 @@ async function githubReadme(url: string) {
   return null;
 }
 
+/**
+ * A video's spoken content. Nothing supplies it yet: YouTube's caption endpoints
+ * need a signed request that changes shape often, and this is the fragile
+ * per-source scraping the extension already suffers from, so it is not worth
+ * adding until there is a source stable enough to rely on. Until then a video
+ * summarizes from its title, channel and description, which the caller falls
+ * back to on null.
+ */
+async function transcriptFor(_save: Save): Promise<string | null> {
+  return null;
+}
+
 function sourceDataText(save: Save) {
   const data = save.sourceData;
   if (!data) return null;
@@ -108,6 +120,12 @@ export async function contentFor(save: Save): Promise<string> {
 
       if (text.length > fallback.length)
         return text.slice(0, MAX_CONTENT_CHARS);
+      return fallback;
+    }
+
+    if (save.sourceType === "youtube") {
+      const transcript = await transcriptFor(save);
+      if (transcript) return transcript.slice(0, MAX_CONTENT_CHARS);
       return fallback;
     }
   } catch {

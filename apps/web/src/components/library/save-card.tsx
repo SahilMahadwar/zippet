@@ -1,4 +1,5 @@
 import { FolderPicker } from "@/components/folders/folder-picker";
+import { MembershipChips } from "@/components/library/membership-chips";
 import { SaveStatusMenu } from "@/components/library/save-status-menu";
 import { TagPicker } from "@/components/tags/tag-picker";
 import { Badge } from "@/components/ui/badge";
@@ -25,26 +26,24 @@ import {
   Tag,
 } from "lucide-react";
 import { memo } from "react";
-import type { FolderListItem, Save } from "server";
+import type { FolderListItem, Save, SaveListItem } from "server";
 
 export const SaveCard = memo(function SaveCard({
   save,
   mutations,
   tagMutations,
   folders,
-  assignedTagIds,
   selected,
   onSelect,
   onOpenDetail,
 }: {
-  save: Save;
+  save: SaveListItem;
   mutations: SaveMutations;
   tagMutations: TagMutations;
   folders: FolderListItem[];
-  assignedTagIds?: readonly string[];
   selected: boolean;
   onSelect: (id: string, extendRange: boolean) => void;
-  onOpenDetail: (save: Save) => void;
+  onOpenDetail: (save: SaveListItem) => void;
 }) {
   const source = SOURCE_META[save.sourceType];
   const SourceIcon = source.icon;
@@ -122,11 +121,7 @@ export const SaveCard = memo(function SaveCard({
           </Badge>
         )}
 
-        <div className="flex min-h-6 flex-wrap items-center gap-1.5">
-          <Badge variant="ghost" className="text-muted-foreground">
-            No tags yet
-          </Badge>
-        </div>
+        <MembershipChips save={save} />
 
         <div className="flex items-center gap-1">
           <Button variant="outline" size="sm" asChild>
@@ -141,7 +136,7 @@ export const SaveCard = memo(function SaveCard({
 
           <TagPicker
             saveIds={[save.id]}
-            assignedTagIds={assignedTagIds}
+            assignedTagIds={save.tags.map((tag) => tag.id)}
             mutations={tagMutations}
           >
             <Button variant="ghost" size="icon-sm" aria-label="Tag">

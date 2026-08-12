@@ -1,12 +1,14 @@
 import { db } from "@/db";
-import { saveCollection } from "@/db/schema/collection";
+import { collection, saveCollection } from "@/db/schema/collection";
+import type { Save } from "@/db/schema/save";
 import {
   SAVE_STATUSES,
   SOURCE_TYPES,
   save,
   sourceDataSchema,
 } from "@/db/schema/save";
-import { saveTag } from "@/db/schema/tag";
+import type { MembershipSource } from "@/db/schema/tag";
+import { saveTag, tag } from "@/db/schema/tag";
 import { ORPCError } from "@orpc/server";
 import {
   and,
@@ -25,11 +27,14 @@ import {
 } from "drizzle-orm";
 import z from "zod";
 import { canonicalizeUrl } from "../lib/canonical-url";
+import { idChunks } from "../lib/chunk";
 import { MAX_BULK_IDS } from "../lib/constants";
 import { enrichOne } from "../lib/enrichment";
 import { protectedProcedure } from "../lib/orpc";
+import { ownsFolder } from "../lib/ownership";
 
 const MAX_PAGE_SIZE = 100;
+const MAX_FILTER_IDS = 50;
 const RECENT_WINDOW_DAYS = 7;
 
 // Rows can share a savedAt, so the cursor carries id as a tiebreaker.
@@ -48,6 +53,64 @@ function decodeCursor(cursor: string) {
   } catch {
     return null;
   }
+}
+
+export type SaveListItem = Save & {
+  tags: { id: string; name: string; slug: string; source: MembershipSource }[];
+  collections: { id: string; name: string; slug: string }[];
+};
+
+type SaveListPage = {
+  items: SaveListItem[];
+  total: number;
+  nextCursor: string | null;
+};
+
+async function membershipsFor(saveIds: string[]) {
+  const tags = new Map<string, SaveListItem["tags"]>();
+  const collections = new Map<string, SaveListItem["collections"]>();
+  if (!saveIds.length) return { tags, collections };
+
+  for (const chunk of idChunks(saveIds)) {
+    const [tagRows, collectionRows] = await Promise.all([
+      db
+        .select({
+          saveId: saveTag.saveId,
+          id: tag.id,
+          name: tag.name,
+          slug: tag.slug,
+          source: saveTag.source,
+        })
+        .from(saveTag)
+        .innerJoin(tag, eq(tag.id, saveTag.tagId))
+        .where(inArray(saveTag.saveId, chunk))
+        .orderBy(asc(tag.name)),
+      db
+        .select({
+          saveId: saveCollection.saveId,
+          id: collection.id,
+          name: collection.name,
+          slug: collection.slug,
+        })
+        .from(saveCollection)
+        .innerJoin(collection, eq(collection.id, saveCollection.collectionId))
+        .where(inArray(saveCollection.saveId, chunk))
+        .orderBy(asc(collection.name)),
+    ]);
+
+    for (const { saveId, ...row } of tagRows) {
+      const list = tags.get(saveId);
+      if (list) list.push(row);
+      else tags.set(saveId, [row]);
+    }
+    for (const { saveId, ...row } of collectionRows) {
+      const list = collections.get(saveId);
+      if (list) list.push(row);
+      else collections.set(saveId, [row]);
+    }
+  }
+
+  return { tags, collections };
 }
 
 export const saveRouter = {
@@ -186,14 +249,53 @@ export const saveRouter = {
         folderId: z.string().nullable().optional(),
       }),
     )
-    .handler(async (): Promise<{ updated: number }> => {
-      throw new ORPCError("NOT_IMPLEMENTED");
+    .handler(async ({ input, context }): Promise<{ updated: number }> => {
+      const userId = context.session.user.id;
+
+      if (input.folderId && !(await ownsFolder(userId, input.folderId))) {
+        throw new ORPCError("NOT_FOUND");
+      }
+
+      const changes = {
+        ...(input.status ? { status: input.status } : {}),
+        ...(input.isFavorite === undefined
+          ? {}
+          : { isFavorite: input.isFavorite }),
+        ...(input.folderId === undefined ? {} : { folderId: input.folderId }),
+      };
+
+      if (!Object.keys(changes).length) return { updated: 0 };
+
+      let updated = 0;
+      for (const chunk of idChunks(input.ids)) {
+        const rows = await db
+          .update(save)
+          .set({ ...changes, updatedAt: new Date() })
+          .where(and(eq(save.userId, userId), inArray(save.id, chunk)))
+          .returning({ id: save.id });
+
+        updated += rows.length;
+      }
+
+      return { updated };
     }),
 
   bulkRemove: protectedProcedure
     .input(z.object({ ids: z.array(z.string()).min(1).max(MAX_BULK_IDS) }))
-    .handler(async (): Promise<{ deleted: number }> => {
-      throw new ORPCError("NOT_IMPLEMENTED");
+    .handler(async ({ input, context }): Promise<{ deleted: number }> => {
+      const userId = context.session.user.id;
+
+      let deleted = 0;
+      for (const chunk of idChunks(input.ids)) {
+        const rows = await db
+          .delete(save)
+          .where(and(eq(save.userId, userId), inArray(save.id, chunk)))
+          .returning({ id: save.id });
+
+        deleted += rows.length;
+      }
+
+      return { deleted };
     }),
 
   list: protectedProcedure
@@ -207,14 +309,15 @@ export const saveRouter = {
         sourceTypes: z.array(z.enum(SOURCE_TYPES)).optional(),
         favoritesOnly: z.boolean().optional(),
         savedWithinDays: z.number().int().positive().optional(),
-        tagIds: z.array(z.string()).optional(),
+        // Bounded because every id binds a parameter into the same statement.
+        tagIds: z.array(z.string()).max(MAX_FILTER_IDS).optional(),
         collectionId: z.string().optional(),
         folderId: z.string().nullable().optional(),
         q: z.string().optional(),
         sort: z.enum(["newest", "oldest"]).default("newest"),
       }),
     )
-    .handler(async ({ input, context }) => {
+    .handler(async ({ input, context }): Promise<SaveListPage> => {
       const userId = context.session.user.id;
       const filters = [eq(save.userId, userId)];
 
@@ -307,16 +410,22 @@ export const saveRouter = {
         .limit(input.limit + 1);
 
       const hasMore = rows.length > input.limit;
-      const items = hasMore ? rows.slice(0, input.limit) : rows;
+      const page = hasMore ? rows.slice(0, input.limit) : rows;
 
-      const [totals] = await db
-        .select({ total: count() })
-        .from(save)
-        .where(where);
+      const [totals, memberships] = await Promise.all([
+        db.select({ total: count() }).from(save).where(where),
+        membershipsFor(page.map((row) => row.id)),
+      ]);
+
+      const items = page.map((row) => ({
+        ...row,
+        tags: memberships.tags.get(row.id) ?? [],
+        collections: memberships.collections.get(row.id) ?? [],
+      }));
 
       return {
         items,
-        total: totals?.total ?? 0,
+        total: totals[0]?.total ?? 0,
         nextCursor: hasMore ? encodeCursor(items[items.length - 1]!) : null,
       };
     }),

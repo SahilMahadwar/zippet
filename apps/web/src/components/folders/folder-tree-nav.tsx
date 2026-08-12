@@ -81,7 +81,6 @@ export function FolderTreeNav() {
   );
 }
 
-.
 function FolderRow({
   node,
   pathname,

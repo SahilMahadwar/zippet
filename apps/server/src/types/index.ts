@@ -23,6 +23,7 @@ export type {
 } from "@/db/schema/tag";
 export type { CollectionListItem } from "@/routers/collection";
 export type { FolderListItem } from "@/routers/folder";
+export type { SaveListItem } from "@/routers/save";
 export type { TagListItem } from "@/routers/tag";
 export type { AppRouterClient } from "@/routers";
 export type Env = Cloudflare.Env;

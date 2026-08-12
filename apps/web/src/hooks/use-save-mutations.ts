@@ -1,19 +1,33 @@
 import type { LibraryFilter } from "@/components/library/library-view";
-import { BULK_CHUNK_SIZE } from "@/lib/constants";
 import { orpc, queryClient } from "@/utils/orpc";
 import type { InfiniteData } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { Save, SaveStatus } from "server";
+import type { Save, SaveListItem, SaveStatus } from "server";
+import { MAX_BULK_IDS } from "server/constants";
 import { toast } from "sonner";
 
-type ListPage = { items: Save[]; total: number; nextCursor: string | null };
+type ListPage = {
+  items: SaveListItem[];
+  total: number;
+  nextCursor: string | null;
+};
 type ListData = InfiniteData<ListPage>;
 
-function matchesFilter(save: Save, filter: LibraryFilter) {
-  // Before the status branches — they return early and would swallow this.
+function matchesFilter(save: SaveListItem, filter: LibraryFilter) {
+  // Before the status branches — they return early and would swallow these.
   if (filter.folderId !== undefined && save.folderId !== filter.folderId) {
     return false;
+  }
+  if (filter.tagIds?.length) {
+    const has = save.tags.some((tag) => filter.tagIds?.includes(tag.id));
+    if (!has) return false;
+  }
+  if (filter.collectionId) {
+    const has = save.collections.some(
+      (item) => item.id === filter.collectionId,
+    );
+    if (!has) return false;
   }
   if (filter.status) return save.status === filter.status;
   if (save.status === "archived") return false;
@@ -21,9 +35,9 @@ function matchesFilter(save: Save, filter: LibraryFilter) {
   return true;
 }
 
-function patchSaves(
+export function patchEachSave(
   ids: ReadonlySet<string>,
-  changes: Partial<Save>,
+  patch: (save: SaveListItem) => SaveListItem,
   filter: LibraryFilter,
 ) {
   queryClient.setQueriesData<ListData>(
@@ -33,13 +47,13 @@ function patchSaves(
       let dropped = 0;
 
       const pages = data.pages.map((page) => {
-        const items: Save[] = [];
+        const items: SaveListItem[] = [];
         for (const item of page.items) {
           if (!ids.has(item.id)) {
             items.push(item);
             continue;
           }
-          const patched = { ...item, ...changes };
+          const patched = patch(item);
           if (matchesFilter(patched, filter)) items.push(patched);
           else dropped++;
         }
@@ -55,6 +69,14 @@ function patchSaves(
       };
     },
   );
+}
+
+function patchSaves(
+  ids: ReadonlySet<string>,
+  changes: Partial<SaveListItem>,
+  filter: LibraryFilter,
+) {
+  patchEachSave(ids, (save) => ({ ...save, ...changes }), filter);
 }
 
 export function dropSaves(ids: ReadonlySet<string>) {
@@ -99,10 +121,10 @@ export function rollbackSaves() {
   void queryClient.invalidateQueries({ queryKey: orpc.save.counts.key() });
 }
 
-function inChunks(ids: string[]) {
+export function inChunks(ids: string[]) {
   const chunks: string[][] = [];
-  for (let index = 0; index < ids.length; index += BULK_CHUNK_SIZE) {
-    chunks.push(ids.slice(index, index + BULK_CHUNK_SIZE));
+  for (let index = 0; index < ids.length; index += MAX_BULK_IDS) {
+    chunks.push(ids.slice(index, index + MAX_BULK_IDS));
   }
   return chunks;
 }

@@ -24,7 +24,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Inbox, SearchX, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Save, SaveStatus, SourceType } from "server";
+import type { SaveListItem, SaveStatus, SourceType } from "server";
 
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 200;
@@ -61,7 +61,7 @@ export function LibraryView({
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [sourceTypes, setSourceTypes] = useState<SourceType[]>([]);
   const [sort, setSort] = useState<LibrarySort>("newest");
-  const [detail, setDetail] = useState<Save | null>(null);
+  const [detail, setDetail] = useState<SaveListItem | null>(null);
 
   const mutations = useSaveMutations(filter);
   const tagMutations = useTagMutations(filter);
@@ -188,7 +188,6 @@ export function LibraryView({
                 mutations={mutations}
                 tagMutations={tagMutations}
                 folders={folderItems}
-                assignedTagIds={filter.tagIds}
                 selected={selection.selected.has(save.id)}
                 onSelect={selection.select}
                 onOpenDetail={setDetail}
