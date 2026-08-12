@@ -157,6 +157,41 @@ const SUBREDDITS = [
 
 const LANGUAGES = ["TypeScript", "Rust", "Go", "Python", "Zig", "Elixir"];
 
+const TAG_NAMES = [
+  "architecture",
+  "performance",
+  "hiring",
+  "search",
+  "typescript",
+  "rust",
+  "databases",
+  "ai",
+  "developer experience",
+  "infrastructure",
+  "product",
+  "testing",
+  "security",
+  "career",
+  "management",
+  "design",
+  "open source",
+  "startups",
+  "writing",
+  "tooling",
+];
+
+const COLLECTION_NAMES = [
+  ["Systems Reading", "Long-form on how large systems actually behave."],
+  ["Frontend Tooling", "Build pipelines, bundlers and the tax they charge."],
+  ["Team & Craft", "Hiring, management, and how good teams work."],
+  ["Data & Retrieval", "Indexes, embeddings, and getting the right row back."],
+  ["Shipping Fast", "Notes on cutting scope without cutting quality."],
+  ["Worth Rereading", "The handful that changed how I think."],
+];
+
+const TAGS_PER_SAVE = [2, 4];
+const COLLECTIONS_PER_SAVE = [0, 2];
+
 const SOURCE_TYPES = [
   "linkedin",
   "x",
@@ -168,6 +203,16 @@ const SOURCE_TYPES = [
 
 function pick(rand, list) {
   return list[Math.floor(rand() * list.length)];
+}
+
+function pickIndexes(rand, list, [min, max]) {
+  const wanted = min + Math.floor(rand() * (max - min + 1));
+  const chosen = new Set();
+  const limit = wanted * 8;
+  for (let attempt = 0; chosen.size < wanted && attempt < limit; attempt++) {
+    chosen.add(Math.floor(rand() * list.length));
+  }
+  return [...chosen];
 }
 
 function weighted(rand, table) {
@@ -185,6 +230,14 @@ function seedIdPrefix(userId) {
 
 function seedIdCondition(userId) {
   return `id LIKE '${seedIdPrefix(userId).replace(/_/g, "\\_")}%' ESCAPE '\\'`;
+}
+
+function seedTagId(userId, index) {
+  return `${seedIdPrefix(userId)}tag_${String(index).padStart(2, "0")}`;
+}
+
+function seedCollectionId(userId, index) {
+  return `${seedIdPrefix(userId)}col_${String(index).padStart(2, "0")}`;
 }
 
 function buildRow(rand, index, userId) {
@@ -292,7 +345,14 @@ function buildRow(rand, index, userId) {
     (Date.now() - rand() * 730 * 24 * 60 * 60 * 1000) / 1000,
   );
 
-  return [
+  const tagIndexes = pickIndexes(rand, TAG_NAMES, TAGS_PER_SAVE);
+  const collectionIndexes = pickIndexes(
+    rand,
+    COLLECTION_NAMES,
+    COLLECTIONS_PER_SAVE,
+  );
+
+  const values = [
     quote(id),
     quote(userId),
     quote(sourceType),
@@ -319,6 +379,15 @@ function buildRow(rand, index, userId) {
     savedAt,
     savedAt,
   ].join(",");
+
+  const enriched = enrichmentStatus === "ready";
+
+  return {
+    values,
+    id,
+    tagIndexes: enriched ? tagIndexes : [],
+    collectionIndexes: enriched ? collectionIndexes : [],
+  };
 }
 
 const COLUMNS = [
@@ -343,31 +412,145 @@ const COLUMNS = [
   "updated_at",
 ];
 
+const TAG_COLUMNS = ["id", "user_id", "name", "slug", "created_at"];
+const SAVE_TAG_COLUMNS = ["save_id", "tag_id", "source", "created_at"];
+const COLLECTION_COLUMNS = [
+  "id",
+  "user_id",
+  "name",
+  "slug",
+  "description",
+  "origin",
+  "created_at",
+  "updated_at",
+];
+const SAVE_COLLECTION_COLUMNS = [
+  "save_id",
+  "collection_id",
+  "source",
+  "created_at",
+];
+
+/** The tag and collection rows the memberships point at. */
+function vocabularyStatements(userId, now) {
+  const tags = TAG_NAMES.map((name, index) =>
+    [
+      quote(seedTagId(userId, index)),
+      quote(userId),
+      quote(name),
+      quote(name.trim().toLowerCase()),
+      now,
+    ].join(","),
+  );
+
+  const collections = COLLECTION_NAMES.map(([name, description], index) =>
+    [
+      quote(seedCollectionId(userId, index)),
+      quote(userId),
+      quote(name),
+      quote(name.trim().toLowerCase()),
+      quote(description),
+      quote("auto"),
+      now,
+      now,
+    ].join(","),
+  );
+
+  return [
+    `INSERT OR IGNORE INTO tag (${TAG_COLUMNS.join(",")}) VALUES\n${tags
+      .map((row) => `(${row})`)
+      .join(",\n")};`,
+    `INSERT OR IGNORE INTO collection (${COLLECTION_COLUMNS.join(",")}) VALUES\n${collections
+      .map((row) => `(${row})`)
+      .join(",\n")};`,
+  ];
+}
+
+function membershipStatements(rows, userId, now) {
+  const saveTags = [];
+  const saveCollections = [];
+
+  for (const row of rows) {
+    for (const index of row.tagIndexes) {
+      saveTags.push(
+        `(${[
+          quote(row.id),
+          quote(seedTagId(userId, index)),
+          quote("auto"),
+          now,
+        ].join(",")})`,
+      );
+    }
+    for (const index of row.collectionIndexes) {
+      saveCollections.push(
+        `(${[
+          quote(row.id),
+          quote(seedCollectionId(userId, index)),
+          quote("auto"),
+          now,
+        ].join(",")})`,
+      );
+    }
+  }
+
+  const statements = [];
+  for (let start = 0; start < saveTags.length; start += ROWS_PER_STATEMENT) {
+    statements.push(
+      `INSERT OR IGNORE INTO save_tag (${SAVE_TAG_COLUMNS.join(",")}) VALUES\n${saveTags
+        .slice(start, start + ROWS_PER_STATEMENT)
+        .join(",\n")};`,
+    );
+  }
+  for (
+    let start = 0;
+    start < saveCollections.length;
+    start += ROWS_PER_STATEMENT
+  ) {
+    statements.push(
+      `INSERT OR IGNORE INTO save_collection (${SAVE_COLLECTION_COLUMNS.join(",")}) VALUES\n${saveCollections
+        .slice(start, start + ROWS_PER_STATEMENT)
+        .join(",\n")};`,
+    );
+  }
+
+  return {
+    statements,
+    tagCount: saveTags.length,
+    collectionCount: saveCollections.length,
+  };
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const userId = resolveUserId(args.user);
   const rand = mulberry32(20260810);
 
+  const now = Math.floor(Date.now() / 1000);
+
   const statements = [];
   if (args.reset) {
     statements.push(
       `DELETE FROM save WHERE user_id = ${quote(userId)} AND ${seedIdCondition(userId)};`,
+      `DELETE FROM tag WHERE user_id = ${quote(userId)} AND ${seedIdCondition(userId)};`,
+      `DELETE FROM collection WHERE user_id = ${quote(userId)} AND ${seedIdCondition(userId)};`,
     );
   }
 
-  for (let start = 0; start < args.count; start += ROWS_PER_STATEMENT) {
-    const values = [];
-    for (
-      let i = start;
-      i < Math.min(start + ROWS_PER_STATEMENT, args.count);
-      i++
-    ) {
-      values.push(`(${buildRow(rand, i, userId)})`);
-    }
+  const rows = [];
+  for (let i = 0; i < args.count; i++) rows.push(buildRow(rand, i, userId));
+
+  for (let start = 0; start < rows.length; start += ROWS_PER_STATEMENT) {
+    const values = rows
+      .slice(start, start + ROWS_PER_STATEMENT)
+      .map((row) => `(${row.values})`);
     statements.push(
       `INSERT OR IGNORE INTO save (${COLUMNS.join(",")}) VALUES\n${values.join(",\n")};`,
     );
   }
+
+  statements.push(...vocabularyStatements(userId, now));
+  const memberships = membershipStatements(rows, userId, now);
+  statements.push(...memberships.statements);
 
   const file = join(mkdtempSync(join(tmpdir(), "moss-seed-")), "seed.sql");
   writeFileSync(file, statements.join("\n"));
@@ -380,6 +563,9 @@ function main() {
     `select count(*) as n from save where user_id = ${quote(userId)} and ${seedIdCondition(userId)}`,
   );
   console.log(`Done — ${n} seeded saves for this user.`);
+  console.log(
+    `  ${memberships.tagCount} tag and ${memberships.collectionCount} collection memberships across ${TAG_NAMES.length} tags and ${COLLECTION_NAMES.length} collections.`,
+  );
   if (n < args.count) {
     console.warn(`Warning: ${args.count - n} rows were ignored as duplicates.`);
   }

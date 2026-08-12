@@ -32,7 +32,7 @@
     },
     // `mastra build` emits to .mastra/, not dist/, so the generic build task's
     // outputs would cache nothing. It has no workspace deps, hence no dependsOn.
-    "mastra#build": {
+    "moss-mastra#build": {
       "dependsOn": [],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": [".mastra/**"]

@@ -1,5 +1,5 @@
 {
-  "name": "mastra",
+  "name": "moss-mastra",
   "version": "1.0.0",
   "description": "A general-purpose Mastra agent with a local workspace, shell tools, memory, task tracking, web access, and recurring schedules.",
   "private": true,
@@ -7,7 +7,9 @@
     "dev": "mastra dev",
     "build": "mastra build",
     "start": "mastra start",
-    "check-types": "tsc --noEmit"
+    "check-types": "tsc --noEmit",
+    "deploy:server": "mastra server deploy",
+    "deploy:studio": "mastra studio deploy"
   },
   "keywords": [],
   "author": "",

@@ -22,12 +22,24 @@ import { useTagMutations } from "@/hooks/use-tag-mutations";
 import { orpc } from "@/utils/orpc";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, type LinkProps } from "@tanstack/react-router";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { Inbox, SearchX, type LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { SaveListItem, SaveStatus, SourceType } from "server";
 
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 200;
+
+const ESTIMATED_CARD_HEIGHT = 232;
+const CARD_GAP = 12;
+const OVERSCAN = 6;
 
 export type LibraryFilter = {
   status?: SaveStatus;
@@ -99,6 +111,37 @@ export function LibraryView({
   const folders = useQuery(orpc.folder.list.queryOptions());
   const folderItems = useMemo(() => folders.data?.items ?? [], [folders.data]);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const [listOffset, setListOffset] = useState(0);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const scroller = scrollRef.current;
+    if (!list || !scroller) return;
+
+    const offset =
+      list.getBoundingClientRect().top -
+      scroller.getBoundingClientRect().top +
+      scroller.scrollTop;
+
+    setListOffset((previous) =>
+      Math.abs(previous - offset) > 1 ? offset : previous,
+    );
+  });
+
+  const virtualizer = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ESTIMATED_CARD_HEIGHT,
+    getItemKey: useCallback(
+      (index: number) => items[index]?.id ?? index,
+      [items],
+    ),
+    scrollMargin: listOffset,
+    overscan: OVERSCAN,
+  });
+
   // A bulk action must never reach rows the user can no longer see.
   useEffect(() => {
     clearSelection();
@@ -113,7 +156,7 @@ export function LibraryView({
   const EmptyIcon = empty.icon ?? Inbox;
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div ref={scrollRef} className="flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
         <header className="flex flex-col gap-1">
           <div className="flex items-baseline gap-2">
@@ -181,18 +224,43 @@ export function LibraryView({
               />
             ) : null}
 
-            {items.map((save) => (
-              <SaveCard
-                key={save.id}
-                save={save}
-                mutations={mutations}
-                tagMutations={tagMutations}
-                folders={folderItems}
-                selected={selection.selected.has(save.id)}
-                onSelect={selection.select}
-                onOpenDetail={setDetail}
-              />
-            ))}
+            <div
+              ref={listRef}
+              className="relative w-full"
+              style={{ height: virtualizer.getTotalSize() }}
+            >
+              {virtualizer.getVirtualItems().map((row) => {
+                const save = items[row.index];
+                if (!save) return null;
+
+                return (
+                  <div
+                    key={row.key}
+                    data-index={row.index}
+                    ref={virtualizer.measureElement}
+                    className="absolute top-0 left-0 w-full"
+                    style={{
+                      transform: `translateY(${row.start - listOffset}px)`,
+                    }}
+                  >
+                    {/* Carries the gap the flex column used to provide, so it
+                        lands inside the measured height. */}
+                    <div style={{ paddingBottom: CARD_GAP }}>
+                      <SaveCard
+                        save={save}
+                        mutations={mutations}
+                        tagMutations={tagMutations}
+                        folders={folderItems}
+                        selected={selection.selected.has(save.id)}
+                        onSelect={selection.select}
+                        onOpenDetail={setDetail}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
             <LoadMore
               hasNextPage={saves.hasNextPage}
               isFetchingNextPage={saves.isFetchingNextPage}
