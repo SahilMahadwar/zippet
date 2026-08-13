@@ -15,9 +15,11 @@ import type { SaveMutations } from "@/hooks/use-save-mutations";
 import type { TagMutations } from "@/hooks/use-tag-mutations";
 import { SOURCE_META } from "@/lib/source";
 import { cn } from "@/lib/utils";
+import { Link } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
 import {
   Archive,
+  BookOpen,
   CircleDashed,
   Download,
   ExternalLink,
@@ -125,9 +127,15 @@ export const SaveCard = memo(function SaveCard({
 
         <div className="flex items-center gap-1">
           <Button variant="outline" size="sm" asChild>
+            <Link to="/read/$saveId" params={{ saveId: save.id }}>
+              <BookOpen data-icon="inline-start" />
+              Read
+            </Link>
+          </Button>
+
+          <Button variant="ghost" size="icon-sm" aria-label="Open source" asChild>
             <a href={save.url} target="_blank" rel="noreferrer noopener">
-              <ExternalLink data-icon="inline-start" />
-              Open
+              <ExternalLink />
             </a>
           </Button>
 

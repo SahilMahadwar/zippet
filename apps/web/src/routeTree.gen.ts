@@ -22,6 +22,7 @@ import { Route as DashboardCollectionsIndexRouteImport } from './routes/_dashboa
 import { Route as DashboardCollectionsCollectionIdRouteImport } from './routes/_dashboard/collections/$collectionId'
 import { Route as DashboardFoldersIndexRouteImport } from './routes/_dashboard/folders/index'
 import { Route as DashboardFoldersFolderIdRouteImport } from './routes/_dashboard/folders/$folderId'
+import { Route as DashboardReadSaveIdRouteImport } from './routes/_dashboard/read/$saveId'
 import { Route as DashboardTagsIndexRouteImport } from './routes/_dashboard/tags/index'
 import { Route as DashboardTagsTagIdRouteImport } from './routes/_dashboard/tags/$tagId'
 
@@ -92,6 +93,11 @@ const DashboardFoldersFolderIdRoute =
     path: '/folders/$folderId',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardReadSaveIdRoute = DashboardReadSaveIdRouteImport.update({
+  id: '/read/$saveId',
+  path: '/read/$saveId',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardTagsIndexRoute = DashboardTagsIndexRouteImport.update({
   id: '/tags/',
   path: '/tags/',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/welcome': typeof DashboardWelcomeRoute
   '/collections/$collectionId': typeof DashboardCollectionsCollectionIdRoute
   '/folders/$folderId': typeof DashboardFoldersFolderIdRoute
+  '/read/$saveId': typeof DashboardReadSaveIdRoute
   '/tags/$tagId': typeof DashboardTagsTagIdRoute
   '/collections/': typeof DashboardCollectionsIndexRoute
   '/folders/': typeof DashboardFoldersIndexRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/': typeof DashboardIndexRoute
   '/collections/$collectionId': typeof DashboardCollectionsCollectionIdRoute
   '/folders/$folderId': typeof DashboardFoldersFolderIdRoute
+  '/read/$saveId': typeof DashboardReadSaveIdRoute
   '/tags/$tagId': typeof DashboardTagsTagIdRoute
   '/collections': typeof DashboardCollectionsIndexRoute
   '/folders': typeof DashboardFoldersIndexRoute
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/_dashboard/': typeof DashboardIndexRoute
   '/_dashboard/collections/$collectionId': typeof DashboardCollectionsCollectionIdRoute
   '/_dashboard/folders/$folderId': typeof DashboardFoldersFolderIdRoute
+  '/_dashboard/read/$saveId': typeof DashboardReadSaveIdRoute
   '/_dashboard/tags/$tagId': typeof DashboardTagsTagIdRoute
   '/_dashboard/collections/': typeof DashboardCollectionsIndexRoute
   '/_dashboard/folders/': typeof DashboardFoldersIndexRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/welcome'
     | '/collections/$collectionId'
     | '/folders/$folderId'
+    | '/read/$saveId'
     | '/tags/$tagId'
     | '/collections/'
     | '/folders/'
@@ -182,6 +192,7 @@ export interface FileRouteTypes {
     | '/'
     | '/collections/$collectionId'
     | '/folders/$folderId'
+    | '/read/$saveId'
     | '/tags/$tagId'
     | '/collections'
     | '/folders'
@@ -199,6 +210,7 @@ export interface FileRouteTypes {
     | '/_dashboard/'
     | '/_dashboard/collections/$collectionId'
     | '/_dashboard/folders/$folderId'
+    | '/_dashboard/read/$saveId'
     | '/_dashboard/tags/$tagId'
     | '/_dashboard/collections/'
     | '/_dashboard/folders/'
@@ -303,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardFoldersFolderIdRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/read/$saveId': {
+      id: '/_dashboard/read/$saveId'
+      path: '/read/$saveId'
+      fullPath: '/read/$saveId'
+      preLoaderRoute: typeof DashboardReadSaveIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/_dashboard/tags/': {
       id: '/_dashboard/tags/'
       path: '/tags'
@@ -330,6 +349,7 @@ interface DashboardRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardCollectionsCollectionIdRoute: typeof DashboardCollectionsCollectionIdRoute
   DashboardFoldersFolderIdRoute: typeof DashboardFoldersFolderIdRoute
+  DashboardReadSaveIdRoute: typeof DashboardReadSaveIdRoute
   DashboardTagsTagIdRoute: typeof DashboardTagsTagIdRoute
   DashboardCollectionsIndexRoute: typeof DashboardCollectionsIndexRoute
   DashboardFoldersIndexRoute: typeof DashboardFoldersIndexRoute
@@ -346,6 +366,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardCollectionsCollectionIdRoute: DashboardCollectionsCollectionIdRoute,
   DashboardFoldersFolderIdRoute: DashboardFoldersFolderIdRoute,
+  DashboardReadSaveIdRoute: DashboardReadSaveIdRoute,
   DashboardTagsTagIdRoute: DashboardTagsTagIdRoute,
   DashboardCollectionsIndexRoute: DashboardCollectionsIndexRoute,
   DashboardFoldersIndexRoute: DashboardFoldersIndexRoute,

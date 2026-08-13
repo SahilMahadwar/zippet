@@ -36,6 +36,11 @@
         var accent = localStorage.getItem("moss:accent");
         if (scheme && scheme !== "default") root.dataset.scheme = scheme;
         if (accent && accent !== "sky") root.dataset.accent = accent;
+
+        var readerSize = localStorage.getItem("moss:reader-size");
+        if (readerSize && readerSize !== "medium") {
+          root.dataset.readerSize = readerSize;
+        }
       } catch (error) {
         // Storage can be blocked outright; the defaults still render.
       }

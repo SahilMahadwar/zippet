@@ -14,7 +14,8 @@ import {
 import type { SaveMutations } from "@/hooks/use-save-mutations";
 import { SOURCE_META } from "@/lib/source";
 import { format } from "date-fns";
-import { CircleDashed, ExternalLink } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { BookOpen, CircleDashed, ExternalLink } from "lucide-react";
 import type { Save, SaveListItem } from "server";
 
 export function SaveDetailSheet({
@@ -65,9 +66,15 @@ function SaveDetail({
 
       <div className="flex items-center gap-1">
         <Button variant="outline" size="sm" asChild>
+          <Link to="/read/$saveId" params={{ saveId: save.id }}>
+            <BookOpen data-icon="inline-start" />
+            Read
+          </Link>
+        </Button>
+        <Button variant="ghost" size="sm" asChild>
           <a href={save.url} target="_blank" rel="noreferrer noopener">
             <ExternalLink data-icon="inline-start" />
-            Open
+            Source
           </a>
         </Button>
         <FavoriteButton save={save} mutations={mutations} />
