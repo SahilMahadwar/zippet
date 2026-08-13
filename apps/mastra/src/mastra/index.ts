@@ -11,6 +11,19 @@ import {
 import { agent } from './agents/agent';
 import { enrichmentAgent } from './agents/enrichment-agent';
 import { proxyAuth, studioAuth } from './lib/auth';
+import { env } from './lib/env';
+import {
+  collectSavesTool,
+  deleteSavesTool,
+  getSaveTool,
+  listCollectionsTool,
+  listTagsTool,
+  searchLibraryTool,
+  setFavoriteTool,
+  setStatusTool,
+  tagSavesTool,
+  untagSavesTool,
+} from './tools/library-tools';
 import { startScheduleTool, stopScheduleTool } from './tools/schedule-tools';
 import { webFetchTool } from './tools/web-fetch-tool';
 import { enrichSaveWorkflow } from './workflows/enrich-save';
@@ -18,7 +31,21 @@ import { enrichSaveWorkflow } from './workflows/enrich-save';
 export const mastra = new Mastra({
   agents: { agent, enrichmentAgent },
   workflows: { enrichSave: enrichSaveWorkflow },
-  tools: { startScheduleTool, stopScheduleTool, webFetchTool },
+  tools: {
+    searchLibraryTool,
+    getSaveTool,
+    listTagsTool,
+    listCollectionsTool,
+    tagSavesTool,
+    untagSavesTool,
+    collectSavesTool,
+    setStatusTool,
+    setFavoriteTool,
+    deleteSavesTool,
+    startScheduleTool,
+    stopScheduleTool,
+    webFetchTool,
+  },
   server: {
     /**
      * This server sits behind the Cloudflare Worker (`/api/agent/*`), which is
@@ -45,10 +72,16 @@ export const mastra = new Mastra({
   studio: studioAuth ? { auth: studioAuth } : undefined,
   storage: new MastraCompositeStore({
     id: 'composite-storage',
+    /**
+     * Holds threads, messages and the snapshots a suspended tool approval
+     * resumes from. The local file is a development convenience; `lib/env.ts`
+     * refuses to boot in production without a real database behind it, because
+     * a lost snapshot turns a delete confirmation into "snapshot not found".
+     */
     default: new LibSQLStore({
       id: 'mastra-storage',
-      url: process.env.TURSO_DATABASE_URL || 'file:./mastra.db',
-      authToken: process.env.TURSO_AUTH_TOKEN || undefined,
+      url: env.TURSO_DATABASE_URL ?? 'file:./mastra.db',
+      authToken: env.TURSO_AUTH_TOKEN,
     }),
     domains: {
       observability: await new DuckDBStore().getStore('observability'),

@@ -51,9 +51,11 @@ Give at most ${inputData.maxTags} tags and at most ${inputData.maxCollections} c
 --- CONTENT ---
 ${inputData.content}`;
 
-    // Native structured output, which works here only because this agent has no
-    // tools — Gemini rejects the two together, and forcing prompt injection
-    // instead comes back wrapped in a markdown fence.
+    // Native structured output rather than asking for JSON in the prompt: the
+    // prompt-injected form comes back wrapped in a markdown fence often enough
+    // to need unwrapping. The enrichment agent is deliberately tool-less, which
+    // keeps this path available on providers that refuse tools alongside a
+    // response schema.
     const response = await enrichmentAgent.generate(prompt, {
       structuredOutput: { schema: outputSchema },
     });

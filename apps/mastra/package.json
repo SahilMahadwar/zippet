@@ -19,7 +19,6 @@
     "node": ">=22.13.0"
   },
   "dependencies": {
-    "@ai-sdk/google": "catalog:",
     "@mastra/auth": "catalog:",
     "@mastra/core": "catalog:",
     "@mastra/duckdb": "catalog:",

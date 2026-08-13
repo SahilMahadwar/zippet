@@ -1,5 +1,7 @@
 import { Agent } from "@mastra/core/agent";
 
+import { CHAT_MODEL } from "../lib/models";
+
 export const enrichmentAgent = new Agent({
   id: "enrichment",
   name: "Enrichment",
@@ -22,5 +24,5 @@ A collection groups items that share a subject across different sources, so a re
 Collection names are read by a person browsing a sidebar, so write them as a short title in ordinary capitalisation — "Edge and Serverless", not "edge-and-serverless". That is the opposite of the tag convention above, and it is deliberate.
 
 Prefer a broader collection that will still make sense after fifty more saves over a narrow one that fits only this item. When an existing collection is even roughly right, use it.`,
-  model: "google/gemini-3.5-flash",
+  model: CHAT_MODEL,
 });

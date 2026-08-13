@@ -3,7 +3,6 @@ packages:
   - packages/*
 
 catalog:
-  '@ai-sdk/google': ^3.0.101
   '@better-auth/expo': ^1.6.25
   '@mastra/auth': ^1.1.2
   '@mastra/client-js': ^1.34.0
