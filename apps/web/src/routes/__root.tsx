@@ -1,7 +1,9 @@
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppearanceProvider } from "@/components/theme/appearance-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { API_URL, MASTRA_API_PREFIX } from "@/lib/constants";
 import { orpc } from "@/utils/orpc";
+import { MastraReactProvider } from "@mastra/react";
 
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -71,7 +73,17 @@ function RootComponent() {
         storageKey="moss-ui-theme"
       >
         <AppearanceProvider>
-          <Outlet />
+          {/* The agent is reached through the Worker's `/api/agent/*` proxy, so
+              this is same-origin in production and the session cookie is the
+              only credential — `credentials: include` is what carries it on the
+              cross-origin hop in dev. */}
+          <MastraReactProvider
+            baseUrl={API_URL}
+            apiPrefix={MASTRA_API_PREFIX}
+            credentials="include"
+          >
+            <Outlet />
+          </MastraReactProvider>
         </AppearanceProvider>
         <Toaster richColors />
       </ThemeProvider>

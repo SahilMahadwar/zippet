@@ -1,3 +1,4 @@
+import { AskPanel } from "@/components/ask/ask-panel";
 import { FolderTreeNav } from "@/components/folders/folder-tree-nav";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -42,6 +43,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 
 const NAV_SECTIONS = [
   { to: "/", label: "Library", icon: Library, count: "library" },
@@ -57,6 +59,18 @@ const NAV_SECTIONS = [
 export function DashboardLayoutV2() {
   const location = useLocation();
   const counts = useQuery(orpc.save.counts.queryOptions());
+  const [askOpen, setAskOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setAskOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
     <TooltipProvider>
@@ -70,7 +84,7 @@ export function DashboardLayoutV2() {
         mobile toolbar instead of under it.
       */}
       <SidebarProvider className="h-svh overflow-hidden">
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="sidebar">
           <SidebarHeader>
             <SidebarMenu>
               <SidebarMenuItem className="flex items-center gap-2">
@@ -154,6 +168,8 @@ export function DashboardLayoutV2() {
           </div>
         </SidebarInset>
       </SidebarProvider>
+
+      <AskPanel open={askOpen} onOpenChange={setAskOpen} />
     </TooltipProvider>
   );
 }

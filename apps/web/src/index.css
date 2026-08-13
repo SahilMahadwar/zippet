@@ -6,6 +6,15 @@
 @import "@fontsource-variable/geist-mono";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/outfit";
+@import "streamdown/styles.css";
+@import "katex/dist/katex.min.css";
+
+@source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@streamdown/code/dist/*.js";
+@source "../node_modules/@streamdown/math/dist/*.js";
+@source "../node_modules/@streamdown/mermaid/dist/*.js";
+
+@source not inline("space-y-4");
 
 /* The vendored skill docs are markdown, not templates, but Tailwind's auto-detection
    scans them anyway — and their "don't do this" examples generate real utilities. */
@@ -86,6 +95,23 @@
   --typeset-size: 14px;
   --typeset-leading: 1.7;
   --typeset-flow: 1em;
+}
+
+.typeset-reader {
+  --typeset-font-body: var(--font-inter);
+  --typeset-font-heading: var(--font-outfit);
+  --typeset-font-mono: var(--font-geist-mono);
+  --typeset-size: 18px;
+  --typeset-leading: 1.8;
+  --typeset-flow: 1.4em;
+}
+
+:root[data-reader-size="small"] .typeset-reader {
+  --typeset-size: 16px;
+}
+
+:root[data-reader-size="large"] .typeset-reader {
+  --typeset-size: 21px;
 }
 
 /* Tool input/output panels — near-entirely fenced code, so the body face barely shows.
@@ -679,7 +705,8 @@
      outside typeset's reach by design — without it the block falls back to the generic
      `ui-monospace` stack instead of the app's face. Also makes typeset's own default
      (`--typeset-font-mono: var(--font-mono)`) correct. */
-  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono:
+    "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);

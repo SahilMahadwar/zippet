@@ -9,3 +9,7 @@ export const API_URL = (() => {
 
   return "http://localhost:3002";
 })();
+
+export const MASTRA_API_PREFIX = "/api/agent";
+
+export const MOSS_AGENT_ID = "moss";
