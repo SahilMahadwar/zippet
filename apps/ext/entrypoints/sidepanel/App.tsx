@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { queryClient } from "@/lib/orpc";
 import { Loader2 } from "lucide-react";
+import { SaveList } from "./save-list";
 import { SavePanel } from "./save-panel";
 import { SignIn } from "./sign-in";
 
@@ -43,6 +44,7 @@ export default function App() {
       </div>
 
       <SavePanel />
+      <SaveList />
     </div>
   );
 }

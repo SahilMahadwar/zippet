@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { WEB_URL } from "@/lib/constants";
 import type { SaveResult } from "@/lib/messages";
 import { sendMessage } from "@/lib/messages";
+import { orpc, queryClient } from "@/lib/orpc";
 import { Check, ExternalLink, Loader2, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -12,8 +13,13 @@ export function SavePanel() {
 
   const save = async () => {
     setSaving(true);
-    setResult(await sendMessage<SaveResult>({ type: "save-active-tab" }));
+    const outcome = await sendMessage<SaveResult>({ type: "save-active-tab" });
+    setResult(outcome);
     setSaving(false);
+
+    if (outcome.status === "saved") {
+      void queryClient.invalidateQueries({ queryKey: orpc.save.list.key() });
+    }
   };
 
   return (
