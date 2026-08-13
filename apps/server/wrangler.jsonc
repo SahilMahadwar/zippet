@@ -41,6 +41,24 @@
       "bucket_name": "moss-dev-r2",
     },
   ],
+
+  // `remote: true` is not a preference — neither Vectorize nor Workers AI can be
+  // simulated locally, so without it `wrangler dev` has no search at all. The
+  // consequence to keep in mind while developing: D1 is local while vectors are
+  // remote, so wiping local D1 leaves orphaned vectors behind. `db:seed --reset`
+  // purges the namespace for that reason.
+  "ai": {
+    "binding": "AI",
+    "remote": true,
+  },
+  "vectorize": [
+    {
+      "binding": "VECTORIZE",
+      "index_name": "moss-vec-dev",
+      "remote": true,
+    },
+  ],
+
   // Catches up on saves whose enrichment never ran. Whether it does anything is
   // gated by ENRICHMENT_SWEEP_ENABLED, so the trigger firing is harmless on its
   // own. Note `wrangler dev` does not fire crons — POST to
@@ -78,6 +96,15 @@
         {
           "binding": "BUCKET",
           "bucket_name": "moss-prd-r2",
+        },
+      ],
+      "ai": {
+        "binding": "AI",
+      },
+      "vectorize": [
+        {
+          "binding": "VECTORIZE",
+          "index_name": "moss-vec-prd",
         },
       ],
       "triggers": {

@@ -10,6 +10,7 @@ import { saveTag, tag, tagSlug } from "@/db/schema/tag";
 import { and, asc, count, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import { sign } from "hono/jwt";
 import { contentFor } from "./content";
+import { embedBacklog, embedSave } from "./embedding";
 import { serverEnv } from "./env";
 
 const MASTRA_TOKEN_TTL_SECONDS = 120;
@@ -319,6 +320,12 @@ export async function enrichOne(
     await attachTags(row, result.tags);
     await attachCollections(row, result.collections);
 
+    try {
+      await embedSave(row.id);
+    } catch (error) {
+      console.error("[embedding]", row.id, error);
+    }
+
     return "enriched";
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -358,6 +365,15 @@ export async function sweep() {
     outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
   }
 
-  console.log("[enrichment-sweep]", due.length, "due", outcomes);
-  return { claimed: due.length };
+  let embedded = 0;
+  try {
+    embedded = await embedBacklog(serverEnv.EMBEDDING_BATCH_SIZE);
+  } catch (error) {
+    console.error("[embedding-sweep]", error);
+  }
+
+  console.log("[enrichment-sweep]", due.length, "due", outcomes, {
+    embedded,
+  });
+  return { claimed: due.length, embedded };
 }

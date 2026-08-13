@@ -6,7 +6,7 @@ const MAX_CONTENT_CHARS = 12_000;
 
 const USER_AGENT = "Moss/1.0 (+https://moss.sahil.id)";
 
-async function fetchText(url: string) {
+export async function fetchText(url: string) {
   const response = await fetch(url, {
     headers: {
       "user-agent": USER_AGENT,
@@ -53,7 +53,7 @@ function repoPathFrom(url: string) {
   }
 }
 
-async function githubReadme(url: string) {
+export async function githubReadme(url: string) {
   const path = repoPathFrom(url);
   if (!path) return null;
 

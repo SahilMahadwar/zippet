@@ -7,35 +7,46 @@ import {
   save,
   sourceDataSchema,
 } from "@/db/schema/save";
+import type { ContentSource } from "@/db/schema/save-content";
+import { saveContent } from "@/db/schema/save-content";
 import type { MembershipSource } from "@/db/schema/tag";
 import { saveTag, tag } from "@/db/schema/tag";
 import { ORPCError } from "@orpc/server";
+import { env } from "cloudflare:workers";
 import {
   and,
   asc,
   count,
+  countDistinct,
   desc,
   eq,
   gt,
   gte,
   inArray,
   isNull,
-  like,
   lt,
+  lte,
   ne,
   or,
+  sql,
 } from "drizzle-orm";
+import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import z from "zod";
 import { canonicalizeUrl } from "../lib/canonical-url";
 import { idChunks } from "../lib/chunk";
 import { MAX_BULK_IDS } from "../lib/constants";
+import { embedQuery, forgetSaves } from "../lib/embedding";
 import { enrichOne } from "../lib/enrichment";
 import { protectedProcedure } from "../lib/orpc";
 import { ownsFolder } from "../lib/ownership";
+import { readableFor } from "../lib/reader";
 
 const MAX_PAGE_SIZE = 100;
 const MAX_FILTER_IDS = 50;
 const RECENT_WINDOW_DAYS = 7;
+const MAX_SEARCH_RESULTS = 50;
+
+const VECTOR_TOP_K = 50;
 
 // Rows can share a savedAt, so the cursor carries id as a tiebreaker.
 const cursorSchema = z.object({
@@ -55,9 +66,174 @@ function decodeCursor(cursor: string) {
   }
 }
 
+const filterSchema = z.object({
+  status: z.enum(SAVE_STATUSES).optional(),
+  includeArchived: z.boolean().default(false),
+  sourceTypes: z.array(z.enum(SOURCE_TYPES)).optional(),
+  favoritesOnly: z.boolean().optional(),
+  savedWithinDays: z.number().int().positive().optional(),
+  savedAfter: z.number().int().optional(),
+  savedBefore: z.number().int().optional(),
+
+  tagIds: z.array(z.string()).max(MAX_FILTER_IDS).optional(),
+
+  tagMode: z.enum(["any", "all"]).default("any"),
+  collectionId: z.string().optional(),
+  collectionIds: z.array(z.string()).max(MAX_FILTER_IDS).optional(),
+  folderId: z.string().nullable().optional(),
+  neverOpened: z.boolean().optional(),
+});
+
+type SaveFilter = z.infer<typeof filterSchema>;
+
+function buildFilters(userId: string, input: SaveFilter) {
+  const filters = [eq(save.userId, userId)];
+
+  if (input.status) filters.push(eq(save.status, input.status));
+  else if (!input.includeArchived) filters.push(ne(save.status, "archived"));
+
+  if (input.favoritesOnly) filters.push(eq(save.isFavorite, true));
+  if (input.neverOpened) filters.push(isNull(save.lastOpenedAt));
+
+  if (input.sourceTypes?.length) {
+    filters.push(
+      or(...input.sourceTypes.map((type) => eq(save.sourceType, type)))!,
+    );
+  }
+
+  if (input.savedWithinDays) {
+    const since = new Date(
+      Date.now() - input.savedWithinDays * 24 * 60 * 60 * 1000,
+    );
+    filters.push(gte(save.savedAt, since));
+  }
+  if (input.savedAfter !== undefined) {
+    filters.push(gte(save.savedAt, new Date(input.savedAfter)));
+  }
+  if (input.savedBefore !== undefined) {
+    filters.push(lte(save.savedAt, new Date(input.savedBefore)));
+  }
+
+  if (input.tagIds?.length) {
+    const tagIds = input.tagIds;
+    const matching = db
+      .select({ saveId: saveTag.saveId })
+      .from(saveTag)
+      .where(inArray(saveTag.tagId, tagIds));
+
+    filters.push(
+      inArray(
+        save.id,
+        input.tagMode === "all"
+          ? matching
+              .groupBy(saveTag.saveId)
+              .having(eq(countDistinct(saveTag.tagId), tagIds.length))
+          : matching,
+      ),
+    );
+  }
+
+  const collectionIds = [
+    ...(input.collectionId ? [input.collectionId] : []),
+    ...(input.collectionIds ?? []),
+  ];
+  if (collectionIds.length) {
+    filters.push(
+      inArray(
+        save.id,
+        db
+          .select({ saveId: saveCollection.saveId })
+          .from(saveCollection)
+          .where(inArray(saveCollection.collectionId, collectionIds)),
+      ),
+    );
+  }
+
+  if (input.folderId !== undefined) {
+    filters.push(
+      input.folderId === null
+        ? isNull(save.folderId)
+        : eq(save.folderId, input.folderId),
+    );
+  }
+
+  return filters;
+}
+
+function keywordFilter(q: string | undefined) {
+  const trimmed = q?.trim();
+  if (!trimmed) return null;
+
+  const term = `%${trimmed.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+  // The doubled backslash is one character by the time SQLite sees it; a single
+  // one would escape the closing quote and leave an empty ESCAPE expression,
+  // which SQLite rejects outright.
+  const matches = (column: SQLiteColumn) =>
+    sql`${column} like ${term} escape '\\'`;
+
+  return or(
+    matches(save.title),
+    matches(save.author),
+    matches(save.previewText),
+    matches(save.summary),
+  )!;
+}
+
+async function searchVectors(userId: string, q: string, input: SaveFilter) {
+  const vector = await embedQuery(q);
+
+  const filter: VectorizeVectorMetadataFilter = {};
+  if (input.status) filter.status = input.status;
+  else if (!input.includeArchived) filter.status = { $ne: "archived" };
+  if (input.sourceTypes?.length) filter.sourceType = { $in: input.sourceTypes };
+
+  const { matches } = await env.VECTORIZE.query(vector, {
+    namespace: userId,
+    topK: VECTOR_TOP_K,
+    filter: Object.keys(filter).length ? filter : undefined,
+  });
+
+  return matches;
+}
+
+function rank(
+  rows: Save[],
+  scores: Map<string, number>,
+  q: string,
+  sort: "relevance" | "newest" | "oldest",
+) {
+  if (sort === "newest" || sort === "oldest") {
+    const direction = sort === "newest" ? -1 : 1;
+    rows.sort(
+      (a, b) => direction * (a.savedAt.getTime() - b.savedAt.getTime()),
+    );
+    return;
+  }
+
+  const needle = q.trim().toLowerCase();
+  const titleMatch = (row: Save) => {
+    const title = row.title.toLowerCase();
+    if (title === needle) return 2;
+    return title.includes(needle) ? 1 : 0;
+  };
+
+  rows.sort((a, b) => {
+    const lexical = titleMatch(b) - titleMatch(a);
+    if (lexical !== 0) return lexical;
+    return (scores.get(b.id) ?? 0) - (scores.get(a.id) ?? 0);
+  });
+}
+
 export type SaveListItem = Save & {
   tags: { id: string; name: string; slug: string; source: MembershipSource }[];
   collections: { id: string; name: string; slug: string }[];
+};
+
+type SaveSearchPage = { items: SaveListItem[]; total: number };
+
+export type SaveContentResult = {
+  text: string | null;
+  source: ContentSource | null;
 };
 
 type SaveListPage = {
@@ -111,6 +287,15 @@ async function membershipsFor(saveIds: string[]) {
   }
 
   return { tags, collections };
+}
+
+async function withMemberships(rows: Save[]): Promise<SaveListItem[]> {
+  const memberships = await membershipsFor(rows.map((row) => row.id));
+  return rows.map((row) => ({
+    ...row,
+    tags: memberships.tags.get(row.id) ?? [],
+    collections: memberships.collections.get(row.id) ?? [],
+  }));
 }
 
 export const saveRouter = {
@@ -199,6 +384,80 @@ export const saveRouter = {
       return { id: reset.id, enrichmentStatus: reset.enrichmentStatus };
     }),
 
+  get: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .handler(async ({ input, context }): Promise<SaveListItem> => {
+      const [row] = await db
+        .select()
+        .from(save)
+        .where(
+          and(eq(save.id, input.id), eq(save.userId, context.session.user.id)),
+        )
+        .limit(1);
+
+      if (!row) throw new ORPCError("NOT_FOUND");
+
+      const [item] = await withMemberships([row]);
+      return item!;
+    }),
+
+  content: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .handler(async ({ input, context }): Promise<SaveContentResult> => {
+      const [row] = await db
+        .select()
+        .from(save)
+        .where(
+          and(eq(save.id, input.id), eq(save.userId, context.session.user.id)),
+        )
+        .limit(1);
+
+      if (!row) throw new ORPCError("NOT_FOUND");
+
+      const [cached] = await db
+        .select()
+        .from(saveContent)
+        .where(eq(saveContent.saveId, row.id))
+        .limit(1);
+
+      if (cached) return { text: cached.text, source: cached.source };
+
+      let text: string | null = null;
+      try {
+        text = await readableFor(row);
+      } catch (error) {
+        // A login wall or a dead link is a normal outcome here, not a fault:
+        // the reader falls back to the summary and preview it already has.
+        console.error("[reader]", row.id, error);
+      }
+
+      if (!text?.trim()) return { text: null, source: null };
+
+      await db
+        .insert(saveContent)
+        .values({ saveId: row.id, text, source: "extracted" })
+        .onConflictDoNothing({ target: saveContent.saveId });
+
+      return { text, source: "extracted" as const };
+    }),
+
+  markOpened: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .handler(async ({ input, context }) => {
+      const openedAt = new Date();
+
+      const [opened] = await db
+        .update(save)
+        .set({ lastOpenedAt: openedAt })
+        .where(
+          and(eq(save.id, input.id), eq(save.userId, context.session.user.id)),
+        )
+        .returning({ id: save.id });
+
+      if (!opened) throw new ORPCError("NOT_FOUND");
+      return { id: opened.id, lastOpenedAt: openedAt };
+    }),
+
   update: protectedProcedure
     .input(
       z.object({
@@ -237,6 +496,13 @@ export const saveRouter = {
         .returning({ id: save.id });
 
       if (!deleted) throw new ORPCError("NOT_FOUND");
+
+      context.waitUntil(
+        forgetSaves([deleted.id]).catch((error) =>
+          console.error("[embedding]", "forget", deleted.id, error),
+        ),
+      );
+
       return { id: deleted.id };
     }),
 
@@ -286,6 +552,7 @@ export const saveRouter = {
       const userId = context.session.user.id;
 
       let deleted = 0;
+      const removed: string[] = [];
       for (const chunk of idChunks(input.ids)) {
         const rows = await db
           .delete(save)
@@ -293,90 +560,33 @@ export const saveRouter = {
           .returning({ id: save.id });
 
         deleted += rows.length;
+        removed.push(...rows.map((row) => row.id));
       }
+
+      context.waitUntil(
+        forgetSaves(removed).catch((error) =>
+          console.error("[embedding]", "forget", error),
+        ),
+      );
 
       return { deleted };
     }),
 
   list: protectedProcedure
     .input(
-      z.object({
+      filterSchema.extend({
         limit: z.number().int().min(1).max(MAX_PAGE_SIZE).default(50),
         cursor: z.string().optional(),
-        status: z.enum(SAVE_STATUSES).optional(),
-
-        includeArchived: z.boolean().default(false),
-        sourceTypes: z.array(z.enum(SOURCE_TYPES)).optional(),
-        favoritesOnly: z.boolean().optional(),
-        savedWithinDays: z.number().int().positive().optional(),
-        // Bounded because every id binds a parameter into the same statement.
-        tagIds: z.array(z.string()).max(MAX_FILTER_IDS).optional(),
-        collectionId: z.string().optional(),
-        folderId: z.string().nullable().optional(),
         q: z.string().optional(),
         sort: z.enum(["newest", "oldest"]).default("newest"),
       }),
     )
     .handler(async ({ input, context }): Promise<SaveListPage> => {
       const userId = context.session.user.id;
-      const filters = [eq(save.userId, userId)];
+      const filters = buildFilters(userId, input);
 
-      if (input.status) filters.push(eq(save.status, input.status));
-      else if (!input.includeArchived)
-        filters.push(ne(save.status, "archived"));
-      if (input.favoritesOnly) filters.push(eq(save.isFavorite, true));
-      if (input.sourceTypes?.length) {
-        filters.push(
-          or(...input.sourceTypes.map((type) => eq(save.sourceType, type)))!,
-        );
-      }
-      if (input.savedWithinDays) {
-        const since = new Date(
-          Date.now() - input.savedWithinDays * 24 * 60 * 60 * 1000,
-        );
-        filters.push(gte(save.savedAt, since));
-      }
-
-      if (input.tagIds?.length) {
-        filters.push(
-          inArray(
-            save.id,
-            db
-              .select({ saveId: saveTag.saveId })
-              .from(saveTag)
-              .where(inArray(saveTag.tagId, input.tagIds)),
-          ),
-        );
-      }
-      if (input.collectionId) {
-        filters.push(
-          inArray(
-            save.id,
-            db
-              .select({ saveId: saveCollection.saveId })
-              .from(saveCollection)
-              .where(eq(saveCollection.collectionId, input.collectionId)),
-          ),
-        );
-      }
-      if (input.folderId !== undefined) {
-        filters.push(
-          input.folderId === null
-            ? isNull(save.folderId)
-            : eq(save.folderId, input.folderId),
-        );
-      }
-      if (input.q?.trim()) {
-        const term = `%${input.q.trim()}%`;
-        filters.push(
-          or(
-            like(save.title, term),
-            like(save.author, term),
-            like(save.previewText, term),
-            like(save.summary, term),
-          )!,
-        );
-      }
+      const keyword = keywordFilter(input.q);
+      if (keyword) filters.push(keyword);
 
       const where = and(...filters);
       const newestFirst = input.sort === "newest";
@@ -412,22 +622,49 @@ export const saveRouter = {
       const hasMore = rows.length > input.limit;
       const page = hasMore ? rows.slice(0, input.limit) : rows;
 
-      const [totals, memberships] = await Promise.all([
+      const [totals, items] = await Promise.all([
         db.select({ total: count() }).from(save).where(where),
-        membershipsFor(page.map((row) => row.id)),
+        withMemberships(page),
       ]);
-
-      const items = page.map((row) => ({
-        ...row,
-        tags: memberships.tags.get(row.id) ?? [],
-        collections: memberships.collections.get(row.id) ?? [],
-      }));
 
       return {
         items,
         total: totals[0]?.total ?? 0,
         nextCursor: hasMore ? encodeCursor(items[items.length - 1]!) : null,
       };
+    }),
+
+  search: protectedProcedure
+    .input(
+      filterSchema.extend({
+        q: z.string().min(1),
+        limit: z.number().int().min(1).max(MAX_SEARCH_RESULTS).default(20),
+        sort: z.enum(["relevance", "newest", "oldest"]).default("relevance"),
+      }),
+    )
+    .handler(async ({ input, context }): Promise<SaveSearchPage> => {
+      const userId = context.session.user.id;
+
+      const matches = await searchVectors(userId, input.q, input);
+      if (!matches.length) return { items: [], total: 0 };
+
+      const scores = new Map(matches.map((match) => [match.id, match.score]));
+      const filters = buildFilters(userId, input);
+
+      const rows: Save[] = [];
+      for (const chunk of idChunks([...scores.keys()])) {
+        rows.push(
+          ...(await db
+            .select()
+            .from(save)
+            .where(and(...filters, inArray(save.id, chunk)))),
+        );
+      }
+
+      rank(rows, scores, input.q, input.sort);
+
+      const page = rows.slice(0, input.limit);
+      return { items: await withMemberships(page), total: rows.length };
     }),
 
   counts: protectedProcedure.handler(async ({ context }) => {

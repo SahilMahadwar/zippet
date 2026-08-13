@@ -110,6 +110,10 @@ export const save = sqliteTable(
       onDelete: "set null",
     }),
 
+    embeddedAt: integer("embedded_at", { mode: "timestamp" }),
+
+    lastOpenedAt: integer("last_opened_at", { mode: "timestamp" }),
+
     savedAt: integer("saved_at", { mode: "timestamp" })
       .notNull()
       .$defaultFn(() => new Date()),
@@ -134,6 +138,9 @@ export const save = sqliteTable(
       table.enrichmentStatus,
       table.savedAt,
     ),
+    // Drains globally for the same reason, and on the same two columns the
+    // backlog is defined by.
+    index("save_embedded_at_idx").on(table.embeddedAt, table.enrichmentStatus),
   ],
 );
 

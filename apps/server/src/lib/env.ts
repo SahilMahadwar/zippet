@@ -20,6 +20,8 @@ const schema = z.object({
   ENRICHMENT_BATCH_SIZE: z.coerce.number().int().min(1).max(50).default(5),
 
   ENRICHMENT_DAILY_LIMIT: z.coerce.number().int().min(0).default(200),
+
+  EMBEDDING_BATCH_SIZE: z.coerce.number().int().min(1).max(200).default(50),
 });
 
 export const serverEnv = schema.parse(env);
