@@ -24,6 +24,7 @@
     "db:migrate:production": "wrangler d1 migrations apply moss-prd --remote --env production",
     "db:generate": "drizzle-kit generate",
     "db:seed": "node ./scripts/seed-saves.mjs",
+    "db:embed": "node ./scripts/embed-backlog.mjs",
     "db:push:local": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:studio:production": "DRIZZLE_ENV=production drizzle-kit studio"

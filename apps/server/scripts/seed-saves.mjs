@@ -4,8 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const DATABASE = "moss-dev";
+const VECTOR_INDEX = "moss-vec-dev";
 
 const ROWS_PER_STATEMENT = 50;
+
+const IDS_PER_DELETE = 100;
 const SEED_ID_PREFIX = "seed_";
 
 function parseArgs(argv) {
@@ -31,6 +34,26 @@ function d1(args) {
     ["d1", "execute", DATABASE, "--local", "--env=", ...args],
     { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
   );
+}
+
+function purgeVectors(ids) {
+  if (!ids.length) return;
+
+  console.log(`Removing ${ids.length} vectors from ${VECTOR_INDEX}…`);
+  for (let start = 0; start < ids.length; start += IDS_PER_DELETE) {
+    execFileSync(
+      "wrangler",
+      [
+        "vectorize",
+        "delete-vectors",
+        VECTOR_INDEX,
+        "--env=",
+        "--ids",
+        ...ids.slice(start, start + IDS_PER_DELETE),
+      ],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+    );
+  }
 }
 
 function d1Query(sql) {
@@ -529,6 +552,11 @@ function main() {
 
   const statements = [];
   if (args.reset) {
+    const stale = d1Query(
+      `select id from save where user_id = ${quote(userId)} and ${seedIdCondition(userId)}`,
+    ).map((row) => row.id);
+    purgeVectors(stale);
+
     statements.push(
       `DELETE FROM save WHERE user_id = ${quote(userId)} AND ${seedIdCondition(userId)};`,
       `DELETE FROM tag WHERE user_id = ${quote(userId)} AND ${seedIdCondition(userId)};`,

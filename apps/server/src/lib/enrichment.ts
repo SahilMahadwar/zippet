@@ -344,10 +344,22 @@ export async function enrichOne(
   }
 }
 
+async function embedSweep() {
+  if (!serverEnv.EMBEDDING_SWEEP_ENABLED) return 0;
+
+  try {
+    return await embedBacklog(serverEnv.EMBEDDING_BATCH_SIZE);
+  } catch (error) {
+    console.error("[embedding-sweep]", error);
+    return 0;
+  }
+}
+
 export async function sweep() {
   if (!serverEnv.ENRICHMENT_SWEEP_ENABLED) {
-    console.log("[enrichment-sweep] disabled");
-    return { claimed: 0 };
+    const embedded = await embedSweep();
+    console.log("[enrichment-sweep] disabled", { embedded });
+    return { claimed: 0, embedded };
   }
 
   const due = await db
@@ -365,12 +377,7 @@ export async function sweep() {
     outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
   }
 
-  let embedded = 0;
-  try {
-    embedded = await embedBacklog(serverEnv.EMBEDDING_BATCH_SIZE);
-  } catch (error) {
-    console.error("[embedding-sweep]", error);
-  }
+  const embedded = await embedSweep();
 
   console.log("[enrichment-sweep]", due.length, "due", outcomes, {
     embedded,

@@ -21,6 +21,8 @@ const schema = z.object({
 
   ENRICHMENT_DAILY_LIMIT: z.coerce.number().int().min(0).default(200),
 
+  EMBEDDING_SWEEP_ENABLED: z.stringbool().default(true),
+
   EMBEDDING_BATCH_SIZE: z.coerce.number().int().min(1).max(200).default(50),
 });
 

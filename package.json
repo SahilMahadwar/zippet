@@ -21,6 +21,7 @@
     "db:generate": "turbo -F server db:generate",
     "db:push:local": "turbo -F server db:push:local",
     "db:seed": "pnpm --filter server run db:seed",
+    "db:embed": "pnpm --filter server run db:embed",
     "db:studio": "turbo -F server db:studio",
     "db:studio:production": "turbo -F server db:studio:production",
     "db:migrate:local": "turbo -F server db:migrate:local",
