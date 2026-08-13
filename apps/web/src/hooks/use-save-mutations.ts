@@ -13,6 +13,7 @@ type ListPage = {
   nextCursor: string | null;
 };
 type ListData = InfiniteData<ListPage>;
+type SearchData = { items: SaveListItem[]; total: number };
 
 function matchesFilter(save: SaveListItem, filter: LibraryFilter) {
   // Before the status branches — they return early and would swallow these.
@@ -20,19 +21,68 @@ function matchesFilter(save: SaveListItem, filter: LibraryFilter) {
     return false;
   }
   if (filter.tagIds?.length) {
-    const has = save.tags.some((tag) => filter.tagIds?.includes(tag.id));
-    if (!has) return false;
+    const ids = filter.tagIds;
+    const matched = save.tags.filter((tag) => ids.includes(tag.id));
+    if (filter.tagMode === "all") {
+      if (matched.length < ids.length) return false;
+    } else if (!matched.length) return false;
   }
-  if (filter.collectionId) {
-    const has = save.collections.some(
-      (item) => item.id === filter.collectionId,
+
+  const collectionIds = [
+    ...(filter.collectionId ? [filter.collectionId] : []),
+    ...(filter.collectionIds ?? []),
+  ];
+  if (collectionIds.length) {
+    const has = save.collections.some((item) =>
+      collectionIds.includes(item.id),
     );
     if (!has) return false;
   }
+
+  const savedAt = new Date(save.savedAt).getTime();
+  if (filter.savedAfter !== undefined && savedAt < filter.savedAfter) {
+    return false;
+  }
+  if (filter.savedBefore !== undefined && savedAt > filter.savedBefore) {
+    return false;
+  }
+
+  if (
+    filter.sourceTypes?.length &&
+    !filter.sourceTypes.includes(save.sourceType)
+  ) {
+    return false;
+  }
+
   if (filter.status) return save.status === filter.status;
   if (save.status === "archived") return false;
   if (filter.favoritesOnly) return save.isFavorite;
   return true;
+}
+
+function patchSearchResults(
+  ids: ReadonlySet<string>,
+  patch: (save: SaveListItem) => SaveListItem,
+  filter: LibraryFilter,
+) {
+  queryClient.setQueriesData<SearchData>(
+    { queryKey: orpc.save.search.key() },
+    (data) => {
+      if (!data) return data;
+
+      const items: SaveListItem[] = [];
+      for (const item of data.items) {
+        if (!ids.has(item.id)) {
+          items.push(item);
+          continue;
+        }
+        const patched = patch(item);
+        if (matchesFilter(patched, filter)) items.push(patched);
+      }
+
+      return { items, total: items.length };
+    },
+  );
 }
 
 export function patchEachSave(
@@ -40,6 +90,8 @@ export function patchEachSave(
   patch: (save: SaveListItem) => SaveListItem,
   filter: LibraryFilter,
 ) {
+  patchSearchResults(ids, patch, filter);
+
   queryClient.setQueriesData<ListData>(
     { queryKey: orpc.save.list.key({ type: "infinite" }) },
     (data) => {
@@ -80,6 +132,15 @@ function patchSaves(
 }
 
 export function dropSaves(ids: ReadonlySet<string>) {
+  queryClient.setQueriesData<SearchData>(
+    { queryKey: orpc.save.search.key() },
+    (data) => {
+      if (!data) return data;
+      const items = data.items.filter((item) => !ids.has(item.id));
+      return { items, total: items.length };
+    },
+  );
+
   queryClient.setQueriesData<ListData>(
     { queryKey: orpc.save.list.key({ type: "infinite" }) },
     (data) => {
@@ -114,10 +175,15 @@ export function settleSaves() {
     queryKey: orpc.save.list.key(),
     refetchType: "none",
   });
+  void queryClient.invalidateQueries({
+    queryKey: orpc.save.search.key(),
+    refetchType: "none",
+  });
 }
 
 export function rollbackSaves() {
   void queryClient.invalidateQueries({ queryKey: orpc.save.list.key() });
+  void queryClient.invalidateQueries({ queryKey: orpc.save.search.key() });
   void queryClient.invalidateQueries({ queryKey: orpc.save.counts.key() });
 }
 

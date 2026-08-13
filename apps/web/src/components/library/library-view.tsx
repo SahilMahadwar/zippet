@@ -1,10 +1,13 @@
 import {
+  EMPTY_CONTROLS,
   LibraryToolbar,
-  type LibrarySort,
+  activeFilterCount,
+  type LibraryControls,
 } from "@/components/library/library-toolbar";
 import { SaveCard } from "@/components/library/save-card";
 import { SaveDetailSheet } from "@/components/library/save-detail-sheet";
 import { SelectionToolbar } from "@/components/library/selection-toolbar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -14,11 +17,13 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { useSaveMutations } from "@/hooks/use-save-mutations";
 import { useSelection } from "@/hooks/use-selection";
 import { useTagMutations } from "@/hooks/use-tag-mutations";
+import { toRows } from "@/lib/library-grouping";
 import { orpc } from "@/utils/orpc";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, type LinkProps } from "@tanstack/react-router";
@@ -38,15 +43,21 @@ const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 200;
 
 const ESTIMATED_CARD_HEIGHT = 232;
+const GROUP_HEADER_HEIGHT = 40;
 const CARD_GAP = 12;
 const OVERSCAN = 6;
 
 export type LibraryFilter = {
   status?: SaveStatus;
   savedWithinDays?: number;
+  savedAfter?: number;
+  savedBefore?: number;
   favoritesOnly?: boolean;
   tagIds?: string[];
+  tagMode?: "any" | "all";
   collectionId?: string;
+  collectionIds?: string[];
+  sourceTypes?: SourceType[];
 
   folderId?: string | null;
 };
@@ -69,41 +80,80 @@ export function LibraryView({
   filter: LibraryFilter;
   empty: EmptyState;
 }) {
-  const [query, setQuery] = useState("");
+  const [controls, setControls] = useState<LibraryControls>(EMPTY_CONTROLS);
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [sourceTypes, setSourceTypes] = useState<SourceType[]>([]);
-  const [sort, setSort] = useState<LibrarySort>("newest");
   const [detail, setDetail] = useState<SaveListItem | null>(null);
-
-  const mutations = useSaveMutations(filter);
-  const tagMutations = useTagMutations(filter);
 
   useEffect(() => {
     const timer = setTimeout(
-      () => setDebouncedQuery(query),
+      () => setDebouncedQuery(controls.query),
       SEARCH_DEBOUNCE_MS,
     );
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [controls.query]);
 
-  const saves = useInfiniteQuery(
+  const searching = Boolean(debouncedQuery.trim());
+
+  const effectiveFilter: LibraryFilter = useMemo(
+    () => ({
+      ...filter,
+      status: filter.status ?? controls.status,
+      sourceTypes: controls.sourceTypes.length
+        ? controls.sourceTypes
+        : undefined,
+      tagIds: [...(filter.tagIds ?? []), ...controls.tagIds],
+      collectionIds: controls.collectionIds.length
+        ? controls.collectionIds
+        : undefined,
+      savedAfter: controls.range.after,
+      savedBefore: controls.range.before,
+    }),
+    [filter, controls],
+  );
+
+  const mutations = useSaveMutations(effectiveFilter);
+  const tagMutations = useTagMutations(effectiveFilter);
+
+  const listQuery = useInfiniteQuery(
     orpc.save.list.infiniteOptions({
       input: (cursor: string | undefined) => ({
-        ...filter,
+        ...effectiveFilter,
         limit: PAGE_SIZE,
         cursor,
-        sort,
-        q: debouncedQuery || undefined,
-        sourceTypes: sourceTypes.length ? sourceTypes : undefined,
+        sort: controls.sort === "relevance" ? "newest" : controls.sort,
       }),
       initialPageParam: undefined,
       getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+      enabled: !searching,
     }),
   );
 
-  const items = saves.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = saves.data?.pages[0]?.total ?? 0;
-  const isFiltered = Boolean(debouncedQuery) || sourceTypes.length > 0;
+  const searchQuery = useQuery(
+    orpc.save.search.queryOptions({
+      input: {
+        ...effectiveFilter,
+        q: debouncedQuery,
+        sort: controls.sort,
+      },
+      enabled: searching,
+    }),
+  );
+
+  const items = searching
+    ? (searchQuery.data?.items ?? [])
+    : (listQuery.data?.pages.flatMap((page) => page.items) ?? []);
+
+  const total = searching
+    ? (searchQuery.data?.total ?? 0)
+    : (listQuery.data?.pages[0]?.total ?? 0);
+
+  const isPending = searching ? searchQuery.isPending : listQuery.isPending;
+  const isFiltered = activeFilterCount(controls) > 0;
+
+  const rows = useMemo(
+    () => toRows(items, controls.groupBy),
+    [items, controls.groupBy],
+  );
 
   const selection = useSelection(items);
   const { clear: clearSelection } = selection;
@@ -131,12 +181,18 @@ export function LibraryView({
   });
 
   const virtualizer = useVirtualizer({
-    count: items.length,
+    count: rows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => ESTIMATED_CARD_HEIGHT,
+    estimateSize: useCallback(
+      (index: number) =>
+        rows[index]?.kind === "header"
+          ? GROUP_HEADER_HEIGHT
+          : ESTIMATED_CARD_HEIGHT,
+      [rows],
+    ),
     getItemKey: useCallback(
-      (index: number) => items[index]?.id ?? index,
-      [items],
+      (index: number) => rows[index]?.key ?? index,
+      [rows],
     ),
     scrollMargin: listOffset,
     overscan: OVERSCAN,
@@ -145,12 +201,11 @@ export function LibraryView({
   // A bulk action must never reach rows the user can no longer see.
   useEffect(() => {
     clearSelection();
-  }, [debouncedQuery, sourceTypes, sort, clearSelection]);
+  }, [effectiveFilter, debouncedQuery, controls.sort, clearSelection]);
 
   const clearFilters = () => {
-    setQuery("");
+    setControls(EMPTY_CONTROLS);
     setDebouncedQuery("");
-    setSourceTypes([]);
   };
 
   const EmptyIcon = empty.icon ?? Inbox;
@@ -163,7 +218,7 @@ export function LibraryView({
             <h1 className="font-heading font-semibold text-2xl tracking-tight">
               {title}
             </h1>
-            {saves.isPending ? (
+            {isPending ? (
               <Skeleton className="h-5 w-12" />
             ) : (
               <span className="text-muted-foreground text-sm tabular-nums">
@@ -175,15 +230,14 @@ export function LibraryView({
         </header>
 
         <LibraryToolbar
-          query={query}
-          onQueryChange={setQuery}
-          sourceTypes={sourceTypes}
-          onSourceTypesChange={setSourceTypes}
-          sort={sort}
-          onSortChange={setSort}
+          controls={controls}
+          onControlsChange={setControls}
+          onClear={clearFilters}
+          showStatusFilter={filter.status === undefined}
+          searching={searching}
         />
 
-        {saves.isPending ? (
+        {isPending ? (
           <SaveListSkeleton />
         ) : items.length === 0 ? (
           <Empty className="border">
@@ -196,7 +250,7 @@ export function LibraryView({
               </EmptyTitle>
               <EmptyDescription>
                 {isFiltered
-                  ? "Nothing here matches the search or source chips."
+                  ? "Nothing here matches the current search and filters."
                   : empty.description}
               </EmptyDescription>
             </EmptyHeader>
@@ -229,45 +283,56 @@ export function LibraryView({
               className="relative w-full"
               style={{ height: virtualizer.getTotalSize() }}
             >
-              {virtualizer.getVirtualItems().map((row) => {
-                const save = items[row.index];
-                if (!save) return null;
+              {virtualizer.getVirtualItems().map((virtualRow) => {
+                const row = rows[virtualRow.index];
+                if (!row) return null;
 
                 return (
                   <div
-                    key={row.key}
-                    data-index={row.index}
+                    key={virtualRow.key}
+                    data-index={virtualRow.index}
                     ref={virtualizer.measureElement}
                     className="absolute top-0 left-0 w-full"
                     style={{
-                      transform: `translateY(${row.start - listOffset}px)`,
+                      transform: `translateY(${virtualRow.start - listOffset}px)`,
                     }}
                   >
                     {/* Carries the gap the flex column used to provide, so it
                         lands inside the measured height. */}
                     <div style={{ paddingBottom: CARD_GAP }}>
-                      <SaveCard
-                        save={save}
-                        mutations={mutations}
-                        tagMutations={tagMutations}
-                        folders={folderItems}
-                        selected={selection.selected.has(save.id)}
-                        onSelect={selection.select}
-                        onOpenDetail={setDetail}
-                      />
+                      {row.kind === "header" ? (
+                        <GroupHeader label={row.label} count={row.count} />
+                      ) : (
+                        <SaveCard
+                          save={row.save}
+                          mutations={mutations}
+                          tagMutations={tagMutations}
+                          folders={folderItems}
+                          selected={selection.selected.has(row.save.id)}
+                          onSelect={selection.select}
+                          onOpenDetail={setDetail}
+                        />
+                      )}
                     </div>
                   </div>
                 );
               })}
             </div>
 
-            <LoadMore
-              hasNextPage={saves.hasNextPage}
-              isFetchingNextPage={saves.isFetchingNextPage}
-              onLoadMore={saves.fetchNextPage}
-              loaded={items.length}
-              total={total}
-            />
+            {searching ? (
+              <p className="py-4 text-center text-muted-foreground text-sm">
+                {total.toLocaleString()} best{" "}
+                {total === 1 ? "match" : "matches"}
+              </p>
+            ) : (
+              <LoadMore
+                hasNextPage={listQuery.hasNextPage}
+                isFetchingNextPage={listQuery.isFetchingNextPage}
+                onLoadMore={listQuery.fetchNextPage}
+                loaded={items.length}
+                total={total}
+              />
+            )}
           </div>
         )}
       </div>
@@ -277,6 +342,16 @@ export function LibraryView({
         mutations={mutations}
         onOpenChange={(open) => !open && setDetail(null)}
       />
+    </div>
+  );
+}
+
+function GroupHeader({ label, count }: { label: string; count: number }) {
+  return (
+    <div className="flex items-center gap-2 pt-2 pb-1">
+      <h2 className="font-medium text-sm">{label}</h2>
+      <Badge variant="secondary">{count}</Badge>
+      <Separator className="flex-1" />
     </div>
   );
 }
