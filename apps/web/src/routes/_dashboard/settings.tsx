@@ -1,4 +1,7 @@
 import { AppearancePanel } from "@/components/settings/appearance-panel";
+import { DeleteAccountPanel } from "@/components/settings/delete-account-panel";
+import { LibraryExportPanel } from "@/components/settings/library-export-panel";
+import { McpTokensPanel } from "@/components/settings/mcp-tokens-panel";
 import {
   Card,
   CardContent,
@@ -21,7 +24,7 @@ function SettingsPage() {
             Settings
           </h1>
           <p className="text-muted-foreground text-sm">
-            Preferences for this browser.
+            Your library, your connections, and how Moss looks.
           </p>
         </header>
 
@@ -34,6 +37,42 @@ function SettingsPage() {
           </CardHeader>
           <CardContent>
             <AppearancePanel />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Export your library</CardTitle>
+            <CardDescription>
+              Take everything with you, in the shape the tool you use expects.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <LibraryExportPanel />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>MCP access</CardTitle>
+            <CardDescription>
+              Let an AI client work with your library directly.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <McpTokensPanel />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Delete account</CardTitle>
+            <CardDescription>
+              Remove your account and everything in it.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DeleteAccountPanel />
           </CardContent>
         </Card>
       </div>
