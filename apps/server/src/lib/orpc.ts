@@ -17,3 +17,12 @@ const requireAuth = o.middleware(async ({ context, next }) => {
 });
 
 export const protectedProcedure = publicProcedure.use(requireAuth);
+
+const requirePerson = o.middleware(async ({ context, next }) => {
+  if (!context.signedInPerson) {
+    throw new ORPCError("FORBIDDEN");
+  }
+  return next();
+});
+
+export const personProcedure = protectedProcedure.use(requirePerson);

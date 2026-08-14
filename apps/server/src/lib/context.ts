@@ -16,12 +16,15 @@ async function serviceSession(request: Request): Promise<Session> {
 }
 
 export async function createContext({ context }: CreateContextOptions) {
-  const session =
-    (await auth.api.getSession({ headers: context.req.raw.headers })) ??
-    (await serviceSession(context.req.raw));
+  const cookieSession = await auth.api.getSession({
+    headers: context.req.raw.headers,
+  });
+  const session = cookieSession ?? (await serviceSession(context.req.raw));
 
   return {
     session,
+
+    signedInPerson: cookieSession !== null,
 
     waitUntil: (promise: Promise<unknown>) => {
       context.executionCtx.waitUntil(promise);

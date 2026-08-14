@@ -1,8 +1,18 @@
+import { db } from "@/db";
+import { exportArtifact } from "@/db/schema/export-artifact";
 import { auth } from "@/lib/auth";
 import { ALLOWED_ORIGINS, isExtensionOrigin } from "@/lib/constants";
+import type { Context } from "@/lib/context";
 import { createContext } from "@/lib/context";
 import { sweep } from "@/lib/enrichment";
 import { IS_PRODUCTION, serverEnv } from "@/lib/env";
+import { sweepExpiredExports } from "@/lib/export/sweep";
+import { handleMcp } from "@/lib/mcp/server";
+import {
+  bearerToken,
+  identityFromToken,
+  touchToken,
+} from "@/lib/personal-token";
 import { appRouter } from "@/routers";
 import { OpenAPIHandler } from "@orpc/openapi/fetch";
 import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins";
@@ -11,6 +21,7 @@ import { RPCHandler } from "@orpc/server/fetch";
 import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
 
 import { env } from "cloudflare:workers";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { sign } from "hono/jwt";
@@ -134,6 +145,97 @@ app.all("/api/agent/*", async (c) => {
   }
 });
 
+/**
+ * The library over MCP, for Claude, Cursor and anything else that speaks it.
+ *
+ * A personal token is accepted here and, apart from fetching an export it just
+ * created, nowhere else. That is what makes its scope mean something: the RPC
+ * surface has no notion of read-versus-write, so a token that resolved to a
+ * session there would reach every procedure including bulk delete. Confining it
+ * to this route makes the scope a property of which tools get listed and
+ * dispatched, and no destructive tool is listed at all — the agent's delete is
+ * safe because a person approves the exact id set first, and there is no
+ * equivalent of that here.
+ */
+app.post("/api/mcp", async (c) => {
+  const token = bearerToken(c.req.raw);
+  const identity = token ? await identityFromToken(token) : null;
+
+  if (!token || !identity) {
+    return c.json(
+      { jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized" } },
+      401,
+      { "WWW-Authenticate": 'Bearer realm="moss"' },
+    );
+  }
+
+  const payload = await c.req.json().catch(() => null);
+
+  const reply = await handleMcp(payload, identity.scope, {
+    session: {
+      user: { id: identity.userId },
+      session: { userId: identity.userId },
+    },
+    signedInPerson: false,
+    waitUntil: (promise) => c.executionCtx.waitUntil(promise),
+  } as Context);
+
+  c.executionCtx.waitUntil(touchToken(token));
+
+  return "body" in reply ? c.json(reply.body, reply.status) : c.body(null, 202);
+});
+
+// The transport allows a server to offer a stream here; this one answers every
+// request on the POST, so there is nothing to open.
+app.get("/api/mcp", (c) => c.text("Method Not Allowed", 405));
+
+/**
+ * The one place a personal token reaches outside `/api/mcp`. An MCP client that
+ * can create an export but not fetch it would be handing back a link only a
+ * browser session can open, so this route takes either credential.
+ */
+async function downloadUserId(request: Request) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (session?.user) return session.user.id;
+
+  const token = bearerToken(request);
+  if (!token) return null;
+
+  const identity = await identityFromToken(token);
+  return identity?.userId ?? null;
+}
+
+app.get("/api/exports/:id", async (c) => {
+  const userId = await downloadUserId(c.req.raw);
+  if (!userId) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+
+  const [row] = await db
+    .select()
+    .from(exportArtifact)
+    .where(
+      and(
+        eq(exportArtifact.id, c.req.param("id")),
+        eq(exportArtifact.userId, userId),
+      ),
+    )
+    .limit(1);
+
+  if (!row) return c.notFound();
+
+  const object = await env.BUCKET.get(row.objectKey);
+  if (!object) return c.notFound();
+
+  return c.newResponse(object.body, 200, {
+    "Content-Type":
+      object.httpMetadata?.contentType ?? "application/octet-stream",
+    "Content-Disposition": `attachment; filename="${row.filename}"`,
+    // A copy of someone's library must not sit in a shared cache.
+    "Cache-Control": "private, no-store",
+  });
+});
+
 app.post("/api/uploads", async (c) => {
   const session = await auth.api.getSession({ headers: c.req.raw.headers });
   if (!session?.user) {
@@ -224,6 +326,11 @@ export default {
     ctx.waitUntil(
       sweep().catch((error) => {
         console.error("[enrichment-sweep]", error);
+      }),
+    );
+    ctx.waitUntil(
+      sweepExpiredExports().catch((error) => {
+        console.error("[export-sweep]", error);
       }),
     );
   }) satisfies ExportedHandlerScheduledHandler,

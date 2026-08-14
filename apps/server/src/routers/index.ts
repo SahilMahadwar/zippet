@@ -1,10 +1,12 @@
 import type { RouterClient } from "@orpc/server";
 import { protectedProcedure, publicProcedure } from "../lib/orpc";
 import { collectionRouter } from "./collection";
+import { exportRouter } from "./export";
 import { folderRouter } from "./folder";
 import { saveRouter } from "./save";
 import { tagRouter } from "./tag";
 import { todoRouter } from "./todo";
+import { tokenRouter } from "./token";
 
 export const appRouter = {
   healthCheck: publicProcedure.handler(() => {
@@ -21,6 +23,8 @@ export const appRouter = {
   tag: tagRouter,
   collection: collectionRouter,
   folder: folderRouter,
+  export: exportRouter,
+  token: tokenRouter,
   todo: todoRouter,
 };
 export type AppRouter = typeof appRouter;
