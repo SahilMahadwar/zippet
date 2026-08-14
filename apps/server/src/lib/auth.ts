@@ -1,5 +1,6 @@
 import { db } from "@/db";
 import * as schema from "@/db/schema/auth";
+import { purgeUserData } from "@/lib/account-deletion";
 import { ALLOWED_ORIGINS, isExtensionOrigin } from "@/lib/constants";
 import { IS_PRODUCTION, serverEnv } from "@/lib/env";
 import { expo } from "@better-auth/expo";
@@ -33,6 +34,13 @@ export const auth = betterAuth<BetterAuthOptions>({
   plugins: [expo()],
   emailAndPassword: {
     enabled: true,
+  },
+  user: {
+    deleteUser: {
+      enabled: true,
+
+      beforeDelete: (user) => purgeUserData(user.id),
+    },
   },
   socialProviders: {
     google: {
