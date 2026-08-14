@@ -39,6 +39,7 @@
     "@better-auth/expo": "catalog:",
     "drizzle-orm": "catalog:",
     "dotenv": "catalog:",
+    "fflate": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
