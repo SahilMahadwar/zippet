@@ -29,6 +29,13 @@
       "when": 1786548715650,
       "tag": "0003_yellow_quasar",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1786621367018,
+      "tag": "0004_curved_wilson_fisk",
+      "breakpoints": true
     }
   ]
 }
