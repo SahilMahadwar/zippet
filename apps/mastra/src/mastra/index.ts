@@ -15,6 +15,7 @@ import { env } from './lib/env';
 import {
   collectSavesTool,
   deleteSavesTool,
+  exportLibraryTool,
   getSaveTool,
   listCollectionsTool,
   listTagsTool,
@@ -42,6 +43,7 @@ export const mastra = new Mastra({
     setStatusTool,
     setFavoriteTool,
     deleteSavesTool,
+    exportLibraryTool,
     startScheduleTool,
     stopScheduleTool,
     webFetchTool,

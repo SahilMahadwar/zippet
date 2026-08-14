@@ -257,6 +257,58 @@ export const setFavoriteTool = createTool({
     callLibrary(context, 'save.bulkUpdate', { ids: saveIds, isFavorite }),
 });
 
+const EXPORT_FORMATS = [
+  'json',
+  'csv',
+  'markdown',
+  'html',
+  'obsidian',
+  'notion',
+  'readwise',
+] as const;
+
+export const exportLibraryTool = createTool({
+  id: 'export_library',
+  description:
+    "Export the user's library, or a filtered part of it, to a file they can download. Use obsidian or notion when they name that app, and markdown, csv, json or html when they want a plain file. Returns a link — the file itself never comes back through this tool.",
+  inputSchema: z.object({
+    format: z.enum(EXPORT_FORMATS),
+    saveIds: z
+      .array(z.string())
+      .optional()
+      .describe('Export exactly these saves. Omit to use the filters instead.'),
+    ...filterShape,
+  }),
+  outputSchema: z.object({
+    url: z.string(),
+    filename: z.string(),
+    saveCount: z.number(),
+    byteSize: z.number(),
+    truncated: z.boolean(),
+    expiresAt: z.string(),
+  }),
+  requestContextSchema: libraryContextSchema,
+  execute: async ({ format, saveIds, ...filters }, context) => {
+    const result = await callLibrary<{
+      url: string;
+      filename: string;
+      saveCount: number;
+      byteSize: number;
+      truncated: boolean;
+      expiresAt: string;
+    }>(context, 'export.create', { ...filters, format, saveIds });
+
+    return {
+      url: result.url,
+      filename: result.filename,
+      saveCount: result.saveCount,
+      byteSize: result.byteSize,
+      truncated: result.truncated,
+      expiresAt: result.expiresAt,
+    };
+  },
+});
+
 /**
  * The destructive one. `requireApproval` pauses the call before `execute` runs
  * and surfaces the arguments to the user, so a delete cannot happen without

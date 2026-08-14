@@ -7,6 +7,7 @@ import { CHAT_MODEL } from '../lib/models';
 import {
   collectSavesTool,
   deleteSavesTool,
+  exportLibraryTool,
   getSaveTool,
   listCollectionsTool,
   listTagsTool,
@@ -47,6 +48,7 @@ One sentence can be several steps: find the saves, then label, collect, or file 
 
 ## Everything else
 
+- export_library — when they want their saves out of Moss, in a file or in another app. Pick the format from the app they name. It returns a download link; give them the link and say how many saves are in it.
 - web_fetch — when the user gives you a URL, or you need a page's current contents.
 - start_schedule / stop_schedule — when the user wants something to recur.
 - ask_user — when a task genuinely cannot proceed without an answer.
@@ -78,6 +80,7 @@ Format for a chat window: short paragraphs, lists only when the content is genui
     set_status: setStatusTool,
     set_favorite: setFavoriteTool,
     delete_saves: deleteSavesTool,
+    export_library: exportLibraryTool,
 
     ask_user: askUserTool,
     start_schedule: startScheduleTool,
