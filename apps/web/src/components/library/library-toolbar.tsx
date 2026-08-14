@@ -3,6 +3,7 @@ import {
   type SavedRange,
 } from "@/components/library/date-range-filter";
 import { FilterSelect } from "@/components/library/filter-select";
+import { ExportMenu } from "@/components/library/export-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,8 +20,16 @@ import { GROUP_BY_OPTIONS, type GroupBy } from "@/lib/library-grouping";
 import { SOURCE_META, SOURCE_TYPES } from "@/lib/source";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
-import { Hash, Layers, Search, Sparkles, X } from "lucide-react";
+import {
+  Download,
+  Hash,
+  Layers,
+  Search,
+  Sparkles,
+  X,
+} from "lucide-react";
 import type { SaveStatus, SourceType } from "server";
+import type { LibraryFilter } from "./library-view";
 
 export type LibrarySort = "newest" | "oldest" | "relevance";
 
@@ -70,8 +79,10 @@ export function LibraryToolbar({
   onClear,
   showStatusFilter,
   searching,
+  exportFilter,
 }: {
   controls: LibraryControls;
+  exportFilter: LibraryFilter;
   onControlsChange: (next: LibraryControls) => void;
   onClear: () => void;
   showStatusFilter: boolean;
@@ -199,6 +210,20 @@ export function LibraryToolbar({
             </Button>
           </>
         ) : null}
+
+        <ExportMenu
+          filter={exportFilter}
+          note={
+            searching
+              ? "A search shows a ranked page rather than a whole set, so this exports the filters without the search text."
+              : undefined
+          }
+        >
+          <Button variant="ghost" size="sm" className="ml-auto">
+            <Download data-icon="inline-start" />
+            Export
+          </Button>
+        </ExportMenu>
       </div>
 
       <ToggleGroup

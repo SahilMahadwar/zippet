@@ -2,6 +2,7 @@ import { FavoriteButton } from "@/components/library/save-card";
 import { SaveStatusMenu } from "@/components/library/save-status-menu";
 import { TagPicker } from "@/components/tags/tag-picker";
 import { useTheme } from "@/components/theme-provider";
+import { ExportMenu } from "@/components/library/export-menu";
 import { Button } from "@/components/ui/button";
 import {
   Empty,
@@ -24,7 +25,14 @@ import { SOURCE_META } from "@/lib/source";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ExternalLink, FileQuestion, Hash, Moon, Sun } from "lucide-react";
+import {
+  Download,
+  ExternalLink,
+  FileQuestion,
+  Hash,
+  Moon,
+  Sun,
+} from "lucide-react";
 import type { SaveListItem } from "server";
 
 function ReaderBody({ text, title }: { text: string; title: string }) {
@@ -103,6 +111,13 @@ export function ReaderView({
             Source
           </a>
         </Button>
+
+        <ExportMenu saveIds={[save.id]} includeArchived align="start">
+          <Button variant="ghost" size="sm">
+            <Download data-icon="inline-start" />
+            Export
+          </Button>
+        </ExportMenu>
 
         <div className="ml-auto flex items-center gap-2">
           <ToggleGroup

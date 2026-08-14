@@ -2,6 +2,7 @@ import { MembershipChips } from "@/components/library/membership-chips";
 import { FavoriteButton } from "@/components/library/save-card";
 import { SaveStatusMenu } from "@/components/library/save-status-menu";
 import { Badge } from "@/components/ui/badge";
+import { ExportMenu } from "@/components/library/export-menu";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -15,7 +16,12 @@ import type { SaveMutations } from "@/hooks/use-save-mutations";
 import { SOURCE_META } from "@/lib/source";
 import { format } from "date-fns";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, CircleDashed, ExternalLink } from "lucide-react";
+import {
+  BookOpen,
+  CircleDashed,
+  Download,
+  ExternalLink,
+} from "lucide-react";
 import type { Save, SaveListItem } from "server";
 
 export function SaveDetailSheet({
@@ -79,6 +85,11 @@ function SaveDetail({
         </Button>
         <FavoriteButton save={save} mutations={mutations} />
         <SaveStatusMenu save={save} mutations={mutations} />
+        <ExportMenu saveIds={[save.id]} includeArchived>
+          <Button variant="ghost" size="icon-sm" aria-label="Export">
+            <Download />
+          </Button>
+        </ExportMenu>
       </div>
 
       {save.previewImageUrl ? (

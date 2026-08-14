@@ -235,6 +235,7 @@ export function LibraryView({
           onClear={clearFilters}
           showStatusFilter={filter.status === undefined}
           searching={searching}
+          exportFilter={effectiveFilter}
         />
 
         {isPending ? (

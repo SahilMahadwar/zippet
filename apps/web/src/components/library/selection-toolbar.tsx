@@ -1,4 +1,5 @@
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ExportMenu } from "@/components/library/export-menu";
 import { FolderPicker } from "@/components/folders/folder-picker";
 import { TagPicker } from "@/components/tags/tag-picker";
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,15 @@ import type { SaveMutations } from "@/hooks/use-save-mutations";
 import type { TagMutations } from "@/hooks/use-tag-mutations";
 import { orpc } from "@/utils/orpc";
 import { useQuery } from "@tanstack/react-query";
-import { Archive, FolderInput, Star, Tag, Trash2, X } from "lucide-react";
+import {
+  Archive,
+  Download,
+  FolderInput,
+  Star,
+  Tag,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import type { LibraryFilter } from "./library-view";
 
@@ -91,6 +100,13 @@ export function SelectionToolbar({
         <Archive data-icon="inline-start" />
         Archive
       </Button>
+
+      <ExportMenu saveIds={ids} includeArchived>
+        <Button variant="outline" size="sm">
+          <Download data-icon="inline-start" />
+          Export
+        </Button>
+      </ExportMenu>
 
       <Button
         variant="destructive"

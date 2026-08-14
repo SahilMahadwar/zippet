@@ -1,4 +1,5 @@
 import { FolderPicker } from "@/components/folders/folder-picker";
+import { ExportMenu } from "@/components/library/export-menu";
 import { MembershipChips } from "@/components/library/membership-chips";
 import { SaveStatusMenu } from "@/components/library/save-status-menu";
 import { TagPicker } from "@/components/tags/tag-picker";
@@ -162,22 +163,11 @@ export const SaveCard = memo(function SaveCard({
             </Button>
           </FolderPicker>
 
-          <Tooltip>
-            {/* Disabled buttons fire no pointer events, hence the wrapper. */}
-            <TooltipTrigger asChild>
-              <span>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  disabled
-                  aria-label="Export"
-                >
-                  <Download />
-                </Button>
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>Export</TooltipContent>
-          </Tooltip>
+          <ExportMenu saveIds={[save.id]} includeArchived>
+            <Button variant="ghost" size="icon-sm" aria-label="Export">
+              <Download />
+            </Button>
+          </ExportMenu>
         </div>
       </CardContent>
     </Card>
