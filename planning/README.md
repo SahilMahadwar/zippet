@@ -8,6 +8,7 @@ Working notes for growth, research and plans. Read this first to get up to speed
 - `decisions.md` — dated log of decisions and why
 - `seo/plan.md` — the SEO plan (living doc)
 - `seo/research.md` — raw findings: audits, keywords, competitors, SERPs
+- `seo/data/` — keyword, competitor and SERP data as CSV
 
 Add new topics as their own folders (e.g. `launch/`, `pricing/`).
 
@@ -27,9 +28,11 @@ Add new topics as their own folders (e.g. `launch/`, `pricing/`).
 - `apps/ext` — WXT browser extension
 - `apps/mastra` — AI agents
 
-**Marketing site:** getzippet.com is a separate, server-rendered landing page (not in this repo — location TBD). State as of 2026-10-20: single page, indexable, title "Zippet - one searchable library for everything you save"; CTAs go to `/coming-soon`; no pricing, blog or docs; footer About / Changelog / Blog / Security are `#` placeholders.
+**Marketing site:** getzippet.com is a separate, server-rendered landing page (not in this repo — location TBD). State as of 2026-10-20: single page, indexable, title "Zippet - one searchable library for everything you save"; CTAs go to `/coming-soon`; no pricing, blog or docs; footer About / Changelog / Blog / Security are `#` placeholders; `/privacy` and `/terms` exist. Served via Cloudflare; `http://` is not redirected to `https://`.
 
-**Stage (2026-10-20):** extension and platform still in build. No search data, no Search Console yet, no paid SEO tools. Site doesn't appear to be indexed.
+**Stage (2026-10-20):** extension and platform still in build. Homepage is indexed; Search Console is connected through OpenSEO (project id `e3e5708f-81fa-48ad-a4fa-b4975c3ec352`). Baseline: ~200 impressions / 3 months, all for "zippet" at position ~4, where an Australian dog-product brand ranks #1. SEO plan: `seo/plan.md`.
+
+**Research tools available:** OpenSEO (Search Console, audits, rank tracking, keyword data — uses credits), Apify (`memo23/keyword-metrics`, `apify/google-search-scraper`), Claude in Chrome.
 
 ## Open questions
 

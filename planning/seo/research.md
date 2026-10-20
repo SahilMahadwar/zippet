@@ -2,6 +2,28 @@
 
 Raw findings. Date every entry. Mark anything unverified as **(unverified)**.
 
+## 2026-10-20 — Google data (Apify + OpenSEO / Search Console)
+
+Raw files in `data/`:
+- `keyword-ideas.csv` — 1,521 related keywords (US, volume ≥ 30) expanded from 20 seeds. Noisy: includes video downloaders, playlist converters etc.
+- `competitor-getdewey.csv`, `competitor-contextbolt.csv` — top 300 keywords each domain ranks for, with position, URL and estimated traffic
+- `serp-top10.csv` — Google US top 10 for 12 priority queries
+
+Volumes are Google Ads US monthly averages, which group close variants together. Difficulty (KD 0–100) comes from DataForSEO via Apify. Competitor traffic numbers are estimates, not their analytics.
+
+**Search Console (Jul 17 – Oct 17):** 1 click, ~200 impressions in total. The only real query is "zippet" (184 impressions, position 4.2). Indexed: `/`, `/privacy`, `/terms`. `/coming-soon` is noindex. `http://` versions also get impressions because http isn't redirected.
+
+**Brand SERP (Google US):** "zippet" → #1 zippet.com.au (Australian dog zip-line brand, with sitelinks), then an AMD Touring product page, a Facebook group thread, zippetshop.com (pet supplements). "zippet app" → zipper apps. "zippet bookmarks" → zipper-shaped bookmarks. We need brand signals (consistent profiles, `sameAs`, launch coverage) to own our name.
+
+**Site audit (OpenSEO, 4 pages):** clean. Only notes: homepage meta description 162 chars, `/terms` meta description 41 chars, `/coming-soon` noindex (intended). JSON-LD for `SoftwareApplication` and FAQ is already on the homepage.
+
+**Key findings:**
+- Product-intent keywords are tiny: export/search/organize saved posts on any platform get 0–50/mo; all GitHub-stars variants have no measurable volume.
+- Help-intent keywords are large and easy: e.g. "export chrome bookmarks" 14,800 (KD 8), "can people see your bookmarks on x" 1,900, "youtube saved videos" 1,600 (KD 0), "reddit saved posts" 1,000 (KD 0), "linkedin saved posts" 720 (KD 3).
+- Dewey's biggest pages: Reddit saved posts guide, homepage ("twitter bookmarks"), Chrome export guide, Instagram/TikTok saved guides. ContextBolt's: "how to find bookmarks on X", "Chrome bookmarks disappeared", "are Twitter bookmarks private".
+- Every one of the 12 SERPs had a Google AI Overview. Reddit threads take 3–7 of the top 10 for the Reddit / LinkedIn / YouTube saved queries; YouTube videos take several spots for how-tos.
+- Interest in "pocket alternative" fell ~76% year over year; "ai bookmark manager" rose ~250% but from only 50/mo.
+
 ## 2026-10-20 — Landing page snapshot (getzippet.com)
 
 - Title: "Zippet - one searchable library for everything you save"
@@ -16,7 +38,7 @@ Raw findings. Date every entry. Mark anything unverified as **(unverified)**.
 
 ## 2026-10-20 — SERP & competitor scan (public search, no tools)
 
-**Indexing:** a search for "getzippet" returns nothing from our site, so it doesn't look indexed yet. The brand name "zippet" has no real conflicts (results are Zippo / Zipp / Python `zipp`), so ranking for our own name should be easy once we're indexed.
+**Indexing — corrected later the same day:** the web search tool used here showed nothing for "getzippet", but Search Console confirms the homepage **is** indexed. The brand name **does** have a conflict on Google: see the Google data entry below.
 
 **Closest competitors (not in the original product docs):**
 
