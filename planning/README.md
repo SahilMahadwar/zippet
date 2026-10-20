@@ -19,7 +19,7 @@ Add new topics as their own folders (e.g. `launch/`, `pricing/`).
 
 **Audience:** developers, designers, researchers, investors, students / job-seekers.
 
-**Competitors:** Readdit Later (Reddit-only utility), Miles (multi-source, playful, weak retrieval). Wider field to research: Raindrop.io, mymind, Readwise Reader, Matter, Instapaper, Dewey (X/LinkedIn bookmarks), plus the gap left by Pocket (shut down 2025) and Omnivore (shut down 2024).
+**Competitors:** closest are **ContextBolt** (X + Reddit + LinkedIn + web, MCP, $6/mo, heavy SEO) and **Dewey** (social bookmarks across many platforms, 30k+ users) — see `seo/research.md`. Product docs list Readdit Later (Reddit-only utility) and Miles (multi-source, playful, weak retrieval). Neither ContextBolt nor Dewey covers YouTube or GitHub. Wider field: Raindrop.io, mymind, Readwise Reader, Matter, Instapaper, Dewey (X/LinkedIn bookmarks), plus the gap left by Pocket (shut down 2025) and Omnivore (shut down 2024).
 
 **Repo:**
 - `apps/web` — client-only Vite + React SPA (login + dashboard). Not crawlable; no marketing pages live here.
@@ -29,9 +29,10 @@ Add new topics as their own folders (e.g. `launch/`, `pricing/`).
 
 **Marketing site:** getzippet.com is a separate, server-rendered landing page (not in this repo — location TBD). State as of 2026-10-20: single page, indexable, title "Zippet - one searchable library for everything you save"; CTAs go to `/coming-soon`; no pricing, blog or docs; footer About / Changelog / Blog / Security are `#` placeholders.
 
+**Stage (2026-10-20):** extension and platform still in build. No search data, no Search Console yet, no paid SEO tools. Site doesn't appear to be indexed.
+
 ## Open questions
 
 - Where does the landing page code live, and what's it built with?
 - Launch date / when do CTAs stop pointing at `/coming-soon`?
 - Is the Chrome Web Store listing live yet?
-- Any search data access (Google Search Console, Ahrefs/Semrush)?
