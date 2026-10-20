@@ -1,0 +1,37 @@
+# Planning
+
+Working notes for growth, research and plans. Read this first to get up to speed, and keep it current.
+
+## Layout
+
+- `README.md` — this file: current context, what's true right now
+- `decisions.md` — dated log of decisions and why
+- `seo/plan.md` — the SEO plan (living doc)
+- `seo/research.md` — raw findings: audits, keywords, competitors, SERPs
+
+Add new topics as their own folders (e.g. `launch/`, `pricing/`).
+
+## Current context (updated 2026-10-20)
+
+**Brand:** Moss has been rebranded to **Zippet** — https://getzippet.com. The codebase, package names and app title (`apps/web/index.html`) still say "Moss".
+
+**Product:** a cross-platform save-later library. A browser extension saves posts, threads, videos, repos and articles from Reddit, LinkedIn, X, YouTube, GitHub and the open web into one library with AI summaries, auto-tags, smart collections, semantic search, an "Ask your library" agent, export (Notion, Obsidian, Readwise, Markdown, CSV, JSON, HTML) and MCP access (Claude, Cursor, Windsurf). Android share-sheet capture is deferred.
+
+**Audience:** developers, designers, researchers, investors, students / job-seekers.
+
+**Competitors:** Readdit Later (Reddit-only utility), Miles (multi-source, playful, weak retrieval). Wider field to research: Raindrop.io, mymind, Readwise Reader, Matter, Instapaper, Dewey (X/LinkedIn bookmarks), plus the gap left by Pocket (shut down 2025) and Omnivore (shut down 2024).
+
+**Repo:**
+- `apps/web` — client-only Vite + React SPA (login + dashboard). Not crawlable; no marketing pages live here.
+- `apps/server` — Cloudflare Worker API
+- `apps/ext` — WXT browser extension
+- `apps/mastra` — AI agents
+
+**Marketing site:** getzippet.com is a separate, server-rendered landing page (not in this repo — location TBD). State as of 2026-10-20: single page, indexable, title "Zippet - one searchable library for everything you save"; CTAs go to `/coming-soon`; no pricing, blog or docs; footer About / Changelog / Blog / Security are `#` placeholders.
+
+## Open questions
+
+- Where does the landing page code live, and what's it built with?
+- Launch date / when do CTAs stop pointing at `/coming-soon`?
+- Is the Chrome Web Store listing live yet?
+- Any search data access (Google Search Console, Ahrefs/Semrush)?
