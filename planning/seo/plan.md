@@ -133,6 +133,8 @@ Baseline (Oct 2026): 1 click, 184 impressions, all on "zippet" at position 4.2.
 
 ## How we work (per page and ongoing)
 
+**Data source rule: OpenSEO first, Apify only when OpenSEO doesn't have the data** (e.g. a keyword or country with no data, a site OpenSEO can't analyse, or data OpenSEO doesn't offer). OpenSEO's data is treated as the more reliable source. When Apify fills a gap, note that in `research.md` next to the number.
+
 **OpenSEO is the main research tool from here on.** Project `getzippet.com`, id `e3e5708f-81fa-48ad-a4fa-b4975c3ec352`, with Search Console connected. It keeps saved keywords, a research log, rank tracking and Search Console on one project. Free: Search Console data, URL inspection, project context. Uses credits: keyword research, SERP lookups, rank tracking, AI-visibility checks. Ask before any batch over ~2,000 credits.
 
 **Before writing a page**
@@ -158,7 +160,7 @@ Baseline (Oct 2026): 1 click, 184 impressions, all on "zippet" at position 4.2.
 
 ## Re-running the research
 
-Apify actors used for the first research pass on 2026-10-20 (cheap; the whole run cost a few dollars). Use them as a fallback or cross-check:
+The first research pass on 2026-10-20 was done with Apify, before OpenSEO was connected. Re-check those numbers in OpenSEO before relying on them for a page; where they differ, OpenSEO wins. Apify actors, for use only when OpenSEO has no data:
 - `memo23/keyword-metrics` — modes `metrics` (volumes for a list), `ideas` (expand seeds), `competitors` (a domain's ranked keywords)
 - `apify/google-search-scraper` — top 10, People also ask, AI Overview presence
 
