@@ -4,6 +4,8 @@ Newest first. One line for the decision, one for why.
 
 ## 2026-10-20
 
+- **OpenSEO is the main SEO research tool; Apify is the fallback.** One project holds saved keywords, the research log, rank tracking and Search Console. Keyword research happens per page, right before writing it, not all up front.
+
 - **SEO plan v2: help guides with a product hook, led by browser bookmarks, X, Reddit, LinkedIn and YouTube.** Keyword data shows product searches are tiny and help questions are large and easy; it's also how both rivals get their traffic.
 - **Drop GitHub as a search target (replaces the earlier "lead with GitHub" call).** GitHub-stars searches have no measurable volume; keep GitHub for dev launches and community.
 - **Fix the brand query first.** We're position ~4 for "zippet"; an unrelated dog-product brand is #1.

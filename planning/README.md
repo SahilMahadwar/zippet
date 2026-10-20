@@ -32,7 +32,11 @@ Add new topics as their own folders (e.g. `launch/`, `pricing/`).
 
 **Stage (2026-10-20):** extension and platform still in build. Homepage is indexed; Search Console is connected through OpenSEO (project id `e3e5708f-81fa-48ad-a4fa-b4975c3ec352`). Baseline: ~200 impressions / 3 months, all for "zippet" at position ~4, where an Australian dog-product brand ranks #1. SEO plan: `seo/plan.md`.
 
-**Research tools available:** OpenSEO (Search Console, audits, rank tracking, keyword data — uses credits), Apify (`memo23/keyword-metrics`, `apify/google-search-scraper`), Claude in Chrome.
+**Research tools available:** OpenSEO is the main one (Search Console, audits, keyword research, SERPs, rank tracking — research uses credits). Apify (`memo23/keyword-metrics`, `apify/google-search-scraper`) is a fallback and cross-check. Claude in Chrome is also available. The per-page workflow is in `seo/plan.md` → "How we work".
+
+**Dashboard:** "Zippet SEO plan" on claude.ai — live Search Console numbers, demand by topic, roadmap and status.
+
+**Next up:** Phase 0 fixes on the homepage, then the first guide ("How to export Chrome bookmarks"). Blocked on knowing where the homepage code lives.
 
 ## Open questions
 

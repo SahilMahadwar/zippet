@@ -131,11 +131,34 @@ Baseline (Oct 2026): 1 click, 184 impressions, all on "zippet" at position 4.2.
 
 **Targets:** month 2 — all Phase 1 pages indexed, first impressions. Month 4 — 3+ guides on page 1. Month 6 — 1–3k organic visits/mo, ~300 organic signups.
 
+## How we work (per page and ongoing)
+
+**OpenSEO is the main research tool from here on.** Project `getzippet.com`, id `e3e5708f-81fa-48ad-a4fa-b4975c3ec352`, with Search Console connected. It keeps saved keywords, a research log, rank tracking and Search Console on one project. Free: Search Console data, URL inspection, project context. Uses credits: keyword research, SERP lookups, rank tracking, AI-visibility checks. Ask before any batch over ~2,000 credits.
+
+**Before writing a page**
+1. Read the OpenSEO project context and research log, so we don't re-buy research.
+2. Keyword research on the page's topic → pick the main keyword and the variants the page must cover.
+3. SERP lookup for the main keyword → what the top 10 cover, People also ask, whether an AI Overview shows.
+4. Save the target keywords to the project; note the page in `research.md`.
+
+**After a page goes live**
+1. Submit the URL via IndexNow; inspect it in Search Console until it's indexed.
+2. Add its keywords to the rank tracker.
+3. Mark it Done on the roadmap (here and on the dashboard).
+
+**Every 1–2 weeks**
+- Search Console "almost there" queries (position 5–20, real impressions) → improve those pages first.
+- Site audit after each batch of new pages.
+- Update the baseline numbers in this doc.
+
+**After launch**
+- AI-visibility tracking (ChatGPT, Perplexity, Google AI Overview) for prompts like "best way to search my X bookmarks". Paid per check, so only once there's a product to recommend.
+
+**Dashboard:** "Zippet SEO plan" on claude.ai. It shows live Search Console numbers through OpenSEO, search demand by topic, and the roadmap with statuses. Roadmap statuses there are a fixed file; ask Claude to update it when items ship.
+
 ## Re-running the research
 
-**OpenSEO** (project `getzippet.com`, id `e3e5708f-81fa-48ad-a4fa-b4975c3ec352`) has Search Console connected. Use it for Search Console performance, URL inspection, site audits, rank tracking and AI-visibility checks. Its research tools use credits.
-
-Apify actors used (cheap; whole run cost a few dollars):
+Apify actors used for the first research pass on 2026-10-20 (cheap; the whole run cost a few dollars). Use them as a fallback or cross-check:
 - `memo23/keyword-metrics` — modes `metrics` (volumes for a list), `ideas` (expand seeds), `competitors` (a domain's ranked keywords)
 - `apify/google-search-scraper` — top 10, People also ask, AI Overview presence
 
