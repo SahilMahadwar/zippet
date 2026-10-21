@@ -7,7 +7,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from convert import (SRC, OUT, tokenise_attrs, resolve_sc_if, convert_hovers,
                      strip_canvas_noise, escape_braces, swap_brand_icons,
                      rewrite_copy, clean_comments, assert_no_em_dash,
-                     retarget_ctas, retarget_legal, indent)
+                     retarget_ctas, retarget_legal, retarget_footer,
+                     indent)
 
 raw = (SRC / 'Zippet Homepage.dc.html').read_text()
 raw = rewrite_copy(raw)          # strip em dashes before slicing
@@ -127,8 +128,10 @@ sections = port(sections_src)
 header = retarget_ctas(header, 'header', 2)
 sections = retarget_ctas(sections, 'sections', 2)
 # The footer's Legal links now have somewhere to go: two in the Legal column,
-# two in the bottom bar. "Security" and the About/Blog columns stay dead.
+# two in the bottom bar.
 footer = retarget_legal(footer, 'footer', 4)
+# Everything else in the footer: see FOOTER_TARGET in convert.py.
+footer = retarget_footer(footer, 'footer')
 # the hero is the first section in the sliced range; it is what we observe
 head = sections[:sections.index('<section') + 200]
 if 'HERO' not in head:

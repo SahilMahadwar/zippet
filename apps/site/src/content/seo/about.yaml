@@ -1,0 +1,34 @@
+# Hand-authored page (src/pages/about.astro), not ported. Exists to give the
+# brand a page that says who and what Zippet is, which is one of the signals
+# that ties the name "Zippet" to this site rather than to other Zippets.
+
+title: About
+titleOverride: ""
+description: >-
+  Zippet is an AI bookmark manager that brings what you save on X, Reddit,
+  LinkedIn, YouTube and the web into one library you can search and export.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: true
+  follow: true
+
+og:
+  type: website
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: true
+  priority: 0.5
+  changefreq: monthly
+  lastmod: "2026-10-21"
+
+structuredData:
+  - discriminant: WebPage
+    value: null

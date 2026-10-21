@@ -510,3 +510,55 @@ def retarget_legal(html, label, expected):
         sys.exit('%s: expected %d legal link(s) to retarget, found %d %s'
                  % (label, expected, len(hits), hits))
     return html
+
+
+# ---------------------------------------------------------------------------
+# The rest of the footer's dead links.
+#
+# A link with a real destination gets it. A link whose page or profile does
+# not exist yet loses its `href` and is marked aria-disabled: it still renders
+# exactly as drawn (verify.py diffs text, tags and inline styles, never
+# attributes), but it is no longer a focusable link that jumps to the top of
+# the page. Fill a None in when the destination exists and re-port.
+#
+# "Security" is here rather than in LEGAL_TARGET because it has no page.
+# ---------------------------------------------------------------------------
+FOOTER_TARGET = {
+    'About': '/about',
+    'Changelog': None,
+    'Blog': None,
+    'X / Twitter': None,   # the brand profile, once it exists
+    'GitHub': None,        # the brand org, once it exists
+    'Email us': None,      # mailto: the public contact address
+    'Security': None,
+}
+
+
+def retarget_footer(html, label):
+    """Resolve every remaining `href="#"` footer anchor via FOOTER_TARGET.
+
+    Every dead anchor must be named in the map -- an unknown one fails the
+    port, so a new link in the artboard cannot ship pointing nowhere.
+    """
+    unknown = []
+
+    def sub(m):
+        attrs, inner = m.group(1), m.group(2)
+        if 'href="#"' not in attrs:
+            return m.group(0)
+        text = re.sub(r'<[^>]+>', '', inner).strip()
+        if text not in FOOTER_TARGET:
+            unknown.append(text)
+            return m.group(0)
+        target = FOOTER_TARGET[text]
+        if target:
+            attrs = attrs.replace('href="#"', 'href="%s"' % target, 1)
+        else:
+            attrs = attrs.replace(' href="#"', ' aria-disabled="true"', 1)
+        return '<a%s>%s</a>' % (attrs, inner)
+
+    html = _A_TAG.sub(sub, html)
+    if unknown:
+        sys.exit('%s: dead footer link(s) with no FOOTER_TARGET entry: %s'
+                 % (label, unknown))
+    return html
