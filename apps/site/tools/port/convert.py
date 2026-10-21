@@ -562,3 +562,20 @@ def retarget_footer(html, label):
         sys.exit('%s: dead footer link(s) with no FOOTER_TARGET entry: %s'
                  % (label, unknown))
     return html
+
+
+# ---------------------------------------------------------------------------
+# Section anchors in the shared header and footer.
+#
+# The artboard drew "How Zippet works", "Features", ... as same-page anchors
+# (#how) because it is a single page. Header.astro and Footer.astro are shared
+# by every page, and on /privacy or a guide those anchors go nowhere. Rooting
+# them at "/" keeps the in-place scroll on the homepage and makes them work
+# everywhere else. Bare "#" is left for retarget_footer() to resolve.
+# ---------------------------------------------------------------------------
+def root_section_anchors(html, label, expected):
+    html, n = re.subn(r'href="#([\w-]+)"', r'href="/#\1"', html)
+    if n != expected:
+        sys.exit('%s: expected %d section anchor(s) to root, found %d'
+                 % (label, expected, n))
+    return html

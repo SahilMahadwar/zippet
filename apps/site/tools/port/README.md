@@ -28,6 +28,7 @@ python3 tools/port/verify_legal.py       # privacy + terms: build vs artboard
 | `onClick="{{ openFaqN }}"` | `data-faq-row`, driven by `src/scripts/faq.ts` |
 | (added) `data-hero`, `data-chrome-cta` | scroll hooks for `src/scripts/header-cta.ts` |
 | CTA `href="#"` | `/coming-soon` (see below) |
+| header/footer `href="#how"` etc. | `/#how`, so they work from every page |
 | footer `href="#"` | its route, or no `href` + `aria-disabled` until it exists (`FOOTER_TARGET` in `convert.py`) |
 | `<image-slot>` | the static placeholder it renders as |
 | `<input …></input>`, `<img …></img>` | self-closing (Astro rejects void closers) |
