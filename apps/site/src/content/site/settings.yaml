@@ -19,11 +19,10 @@ localeOg: en_US
 # "%s" is a record's `title`. Never applied to `titleOverride`.
 titleTemplate: "%s · Zippet"
 
-defaultTitle: Zippet - one searchable library for everything you save
+defaultTitle: "Zippet: AI bookmark manager for X, Reddit, LinkedIn, YouTube"
 defaultDescription: >-
-  Everything you save online, in one searchable library. Zippet organizes it for
-  you and finds the right thing later, even when you can't remember where you
-  put it.
+  Zippet is an AI bookmark manager that gathers what you save on X, Reddit,
+  LinkedIn and YouTube into one searchable library, so you can find it later.
 
 # The last-resort card, for a page with no SEO record of its own (the 404, say).
 # Every record-backed route uses the card generated for it by
@@ -35,7 +34,7 @@ defaultOgImage:
   src: /og/index.png
   width: 1200
   height: 630
-  alt: Zippet - one searchable library for everything you save
+  alt: "Zippet: AI bookmark manager for X, Reddit, LinkedIn, YouTube"
   type: image/png
 
 twitter:
