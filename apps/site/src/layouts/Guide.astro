@@ -1,0 +1,141 @@
+---
+/**
+ * Help-guide page frame. One guide = one Markdown file in src/content/guides/,
+ * rendered through this layout by src/pages/guides/[slug].astro.
+ *
+ * The order is the SEO plan's guide shape, top to bottom:
+ *   1. the short answer   -- what AI Overviews and featured snippets quote
+ *   2. the steps          -- the Markdown body (desktop + mobile, screenshots)
+ *   3. the limits         -- what the platform's own help page leaves out
+ *   4. the product hook   -- the waitlist CTA
+ *
+ * Hand-authored (no artboard), but every value is lifted from the legal pages
+ * and the homepage so guides read as part of the same site: hero band, sticky
+ * "On this page" nav + 680px article, the tinted "In short" panel, 28px h2s,
+ * 17px/1.7 body copy, the dark primary button.
+ *
+ * The head is NOT set here. Layout resolves it from the guide's SEO record,
+ * src/content/seo/guides/<slug>.yaml, like every other page.
+ */
+import Layout from './Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  slug: string;
+  title: string;
+  platform: string;
+  answer: string;
+  updated: Date;
+  limits: string[];
+  cta?: { heading: string; body: string };
+  headings: MarkdownHeading[];
+}
+
+const { slug, title, platform, answer, updated, limits, cta, headings } = Astro.props;
+
+const pitch = cta ?? {
+  heading: 'Keep every save in one place you can search',
+  body:
+    'Zippet brings what you save on X, Reddit, LinkedIn, YouTube and your browser into one library. ' +
+    'It summarizes and tags each save, finds things by what you remember about them, and exports to Notion, Obsidian or Markdown whenever you want.',
+};
+
+const toc = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })),
+  ...(limits.length ? [{ id: 'limits', text: 'The limits' }] : []),
+];
+
+const updatedLabel = updated.toLocaleDateString('en-GB', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+---
+
+<Layout>
+  <div style="background:#fff; min-height:100vh;">
+    <Header />
+
+    <div style="max-width:1180px; margin:0 auto; border-left:1px solid var(--color-border-rule,#efedee); border-right:1px solid var(--color-border-rule,#efedee);">
+
+      <section style="padding:56px 24px 48px; border-bottom:1px solid var(--color-border-rule,#efedee);">
+        <nav aria-label="Breadcrumb" style="font-size:14px; color:var(--color-text-meta,#8a8890); display:flex; gap:8px; align-items:center;">
+          <a href="/guides" style="color:var(--color-text-meta,#8a8890);" class="link-accent">Guides</a>
+          <span aria-hidden="true">/</span>
+          <span>{platform}</span>
+        </nav>
+        <h1 class="guide-h1" style="font-size:52px; font-weight:500; letter-spacing:-1.8px; line-height:1.1; margin:20px 0 0; max-width:860px; text-wrap:balance;">{title}</h1>
+        <p style="font-size:16px; color:var(--color-text-meta,#8a8890); margin:18px 0 0;">Updated <time datetime={updated.toISOString().slice(0, 10)}>{updatedLabel}</time></p>
+      </section>
+
+      <div class="guide-grid" style="display:grid; grid-template-columns:250px 1fr; gap:64px; padding:56px 24px 96px;">
+        <nav class="guide-toc" aria-label="On this page" style="position:sticky; top:96px; align-self:start; display:flex; flex-direction:column; gap:12px; font-size:15px; color:var(--color-text-muted,#6f6d75);">
+          <span style="font-size:13px; font-weight:700; letter-spacing:0.6px; color:var(--color-text-meta,#8a8890); margin-bottom:4px;">ON THIS PAGE</span>
+          <a href="#answer" style="color:var(--color-text-muted,#6f6d75);">Short answer</a>
+          {toc.map((h) => <a href={`#${h.id}`} style="color:var(--color-text-muted,#6f6d75);">{h.text}</a>)}
+        </nav>
+
+        <article style="max-width:680px; min-width:0; display:flex; flex-direction:column; gap:44px;">
+          <div id="answer" style="background:var(--color-accent-tint-2,#f3faf6); border-radius:16px; padding:24px 26px; scroll-margin-top:96px;">
+            <strong style="font-size:15px; font-weight:600;">Short answer</strong>
+            <p style="font-size:17px; line-height:1.65; color:var(--color-text-1,#3f3d43); margin:8px 0 0; text-wrap:pretty;">{answer}</p>
+          </div>
+
+          <div class="guide-body">
+            <slot />
+          </div>
+
+          {limits.length > 0 && (
+            <section id="limits" style="display:flex; flex-direction:column; gap:14px; scroll-margin-top:96px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">The limits</h2>
+              <ul style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0; padding-left:22px; display:flex; flex-direction:column; gap:8px;">
+                {limits.map((l) => <li>{l}</li>)}
+              </ul>
+            </section>
+          )}
+
+          <aside style="background:var(--color-dark-bg,#332a2e); color:#fff; border-radius:20px; padding:32px 30px; display:flex; flex-direction:column; gap:14px; align-items:flex-start;">
+            <span style="font-size:13px; font-weight:700; letter-spacing:0.8px; color:rgba(255,255,255,0.6);">ZIPPET</span>
+            <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; line-height:1.2; margin:0; text-wrap:balance;">{pitch.heading}</h2>
+            <p style="font-size:16px; line-height:1.65; color:rgba(255,255,255,0.78); margin:0; text-wrap:pretty;">{pitch.body}</p>
+            {/* data-umami-event-* counts waitlist clicks per guide: Umami
+                records the event with the guide's slug as a property. */}
+            <a
+              href="/coming-soon"
+              data-umami-event="guide-cta"
+              data-umami-event-guide={slug}
+              style="margin-top:6px; background:var(--accent,#0E9F6E); color:#fff; font-size:15.5px; font-weight:600; padding:13px 26px; border-radius:10px;"
+              class="btn-primary"
+            >Join the waitlist</a>
+          </aside>
+        </article>
+      </div>
+
+      <Footer />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  /* Markdown has no inline styles, so the body's type is set here, matching
+     the 17px/1.7 copy and 28px h2s of the hand-styled sections around it. */
+  .guide-body { display: flex; flex-direction: column; gap: 14px; font-size: 17px; line-height: 1.7; color: var(--color-text-1, #3f3d43); }
+  .guide-body :global(h2) { font-size: 28px; font-weight: 600; letter-spacing: -0.8px; line-height: 1.25; color: var(--color-ink, #111013); margin: 30px 0 0; scroll-margin-top: 96px; }
+  .guide-body :global(h2:first-child) { margin-top: 0; }
+  .guide-body :global(h3) { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; color: var(--color-ink, #111013); margin: 14px 0 0; scroll-margin-top: 96px; }
+  .guide-body :global(p) { margin: 0; text-wrap: pretty; }
+  .guide-body :global(ol), .guide-body :global(ul) { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .guide-body :global(a) { text-decoration: underline; text-decoration-color: var(--color-border-strong, #c9c5c8); }
+  .guide-body :global(strong) { font-weight: 600; color: var(--color-ink, #111013); }
+  .guide-body :global(code), .guide-body :global(kbd) { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.88em; background: var(--color-surface-2, #f6f5f5); border: 1px solid var(--color-border-field, #e7e4e6); border-radius: 6px; padding: 1px 6px; }
+  .guide-body :global(img) { display: block; max-width: 100%; height: auto; border: 1px solid var(--color-border-field, #e7e4e6); border-radius: 12px; margin: 6px 0; }
+  .guide-body :global(blockquote) { margin: 0; padding: 14px 18px; border-left: 3px solid var(--accent, #0E9F6E); background: var(--color-accent-tint-2, #f3faf6); border-radius: 0 12px 12px 0; }
+  .guide-body :global(table) { border-collapse: collapse; font-size: 15px; width: 100%; }
+  .guide-body :global(th), .guide-body :global(td) { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--color-border-rule, #efedee); }
+
+  @media (max-width: 760px) {
+    .guide-grid { grid-template-columns: 1fr !important; gap: 28px !important; padding-top: 32px !important; }
+    .guide-toc { position: static !important; }
+    .guide-h1 { font-size: 36px !important; letter-spacing: -1px !important; }
+  }
+</style>

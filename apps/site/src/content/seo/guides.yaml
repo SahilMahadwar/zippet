@@ -1,0 +1,36 @@
+# /guides, the guide index (src/pages/guides/index.astro).
+#
+# noindex + out of the sitemap while there are no published guides: an index
+# page listing nothing is thin content. Flip robots.index and sitemap.include
+# to true in the same commit that publishes the first guide.
+
+title: Guides
+titleOverride: ""
+description: >-
+  Where your saved posts, bookmarks and videos live on X, Reddit, LinkedIn,
+  YouTube and Chrome, how to export them, and what each platform leaves out.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: false
+  follow: true
+
+og:
+  type: website
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: false
+  priority: 0.6
+  changefreq: weekly
+  lastmod: ""
+
+structuredData:
+  - discriminant: WebPage
+    value: null

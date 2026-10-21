@@ -1,0 +1,48 @@
+---
+/**
+ * /guides: the list of published guides, newest first. Its SEO record
+ * (src/content/seo/guides.yaml) is noindex until the first guide ships,
+ * because an index of nothing is a thin page.
+ */
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+
+const guides = (await getCollection('guides', ({ data }) => import.meta.env.DEV || !data.draft))
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime());
+---
+
+<Layout>
+  <div style="background:#fff; min-height:100vh;">
+    <Header />
+
+    <div style="max-width:1180px; margin:0 auto; border-left:1px solid var(--color-border-rule,#efedee); border-right:1px solid var(--color-border-rule,#efedee);">
+      <section style="padding:72px 24px 48px; border-bottom:1px solid var(--color-border-rule,#efedee);">
+        <span style="font-size:14px; font-weight:700; letter-spacing:0.8px; color:var(--color-text-meta,#8a8890);">GUIDES</span>
+        <h1 style="font-size:56px; font-weight:500; letter-spacing:-2px; line-height:1.1; margin:16px 0 0;">Find what you saved</h1>
+        <p style="font-size:17px; line-height:1.6; color:var(--color-text-2,#55535b); margin:18px 0 0; max-width:620px;">Straight answers on where your saved posts, bookmarks and videos live on each platform, how to get them out, and what the platforms don't tell you.</p>
+      </section>
+
+      <div style="padding:40px 24px 96px;">
+        {guides.length === 0 ? (
+          <p style="font-size:17px; color:var(--color-text-2,#55535b); margin:0;">The first guides are on their way.</p>
+        ) : (
+          <ul style="list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap:16px;">
+            {guides.map((g) => (
+              <li>
+                <a href={`/guides/${g.id}`} style="display:flex; flex-direction:column; gap:10px; height:100%; box-sizing:border-box; padding:22px 24px; border:1px solid var(--color-border-field,#e7e4e6); border-radius:16px;">
+                  <span style="font-size:12px; font-weight:700; letter-spacing:0.6px; color:var(--color-text-meta,#8a8890);">{g.data.platform}{g.data.draft ? ' · DRAFT' : ''}</span>
+                  <span style="font-size:20px; font-weight:600; letter-spacing:-0.4px; line-height:1.3; color:var(--color-ink,#111013);">{g.data.title}</span>
+                  <span style="font-size:15px; line-height:1.6; color:var(--color-text-2,#55535b);">{g.data.answer}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Footer />
+    </div>
+  </div>
+</Layout>

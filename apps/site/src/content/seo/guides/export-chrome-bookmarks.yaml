@@ -1,0 +1,53 @@
+# Head for /guides/export-chrome-bookmarks. The body is
+# src/content/guides/export-chrome-bookmarks.md, which is still a draft, so
+# seo-audit lists this route as pending until that flips.
+#
+# Targets: export chrome bookmarks (14,800/mo US, KD 8), bookmark export (880,
+# KD 1), chrome export bookmarks csv. See planning/seo/plan.md.
+
+title: How to Export Chrome Bookmarks (Computer and Phone)
+titleOverride: ""
+description: >-
+  Export your Chrome bookmarks to an HTML file in four clicks, get them off
+  your phone with sync, and import them into Firefox, Safari or Edge.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: true
+  follow: true
+
+og:
+  type: article
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: true
+  priority: 0.7
+  changefreq: monthly
+  lastmod: "2026-10-21"
+
+structuredData:
+  - discriminant: WebPage
+    value: null
+  - discriminant: Article
+    value:
+      headline: How to export your Chrome bookmarks
+      datePublished: "2026-10-21"
+      dateModified: "2026-10-21"
+      authorName: Sahil Mahadwar
+      image: ""
+      section: Guides
+      tags: [chrome, bookmarks, export]
+  - discriminant: BreadcrumbList
+    value:
+      items:
+        - name: Guides
+          href: /guides
+        - name: Export Chrome bookmarks
+          href: /guides/export-chrome-bookmarks
