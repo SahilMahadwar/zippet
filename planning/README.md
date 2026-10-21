@@ -34,7 +34,9 @@ Add new topics as their own folders (e.g. `launch/`, `pricing/`).
 
 **Research tools available:** OpenSEO first, always (Search Console, audits, keyword research, SERPs, rank tracking — research uses credits); its data is treated as the more reliable source. Apify (`memo23/keyword-metrics`, `apify/google-search-scraper`) only when OpenSEO doesn't have the data. The 2026-10-20 keyword numbers came from Apify, so re-check them in OpenSEO before using them for a page. Claude in Chrome is also available. The per-page workflow is in `seo/plan.md` → "How we work".
 
-**Dashboard:** "Zippet SEO plan" on claude.ai — live Search Console numbers, demand by topic, roadmap and status.
+**Roadmap tracker:** "Zippet SEO Roadmap" on claude.ai (https://claude.ai/artifact/HxF9ty7rrYwW593yyub317). This is where task status lives: every fix, guide and launch task by phase, with To do / In progress / Done that saves for everyone. Update it as pages ship.
+
+**Dashboard:** "Zippet SEO plan" on claude.ai — live Search Console numbers and demand by topic. Its roadmap table is a fixed snapshot; use the tracker above for status.
 
 **Next up:** Phase 0 fixes on the homepage, then the first guide ("How to export Chrome bookmarks"). Blocked on knowing where the homepage code lives.
 
