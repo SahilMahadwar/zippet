@@ -1,0 +1,122 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<!-- Ported verbatim from ZIPPET/Zippet Terms of Service.dc.html (lines 37-136).
+     Inline styles are the design as shipped - do not restyle.
+     Colours reference tokens with the original literal as fallback.
+     The artboard's own header and footer are dropped; the shared
+     Header.astro / Footer.astro stand in for them. -->
+<Layout>
+  <div style="background:#fff; min-height:100vh;">
+    <Header />
+
+    <div style="max-width:1180px; margin:0 auto; border-left:1px solid var(--color-border-rule,#efedee); border-right:1px solid var(--color-border-rule,#efedee);">
+
+        <section style="padding:72px 24px 48px; border-bottom:1px solid var(--color-border-rule,#efedee);">
+          <span style="font-size:14px; font-weight:700; letter-spacing:0.8px; color:var(--color-text-meta,#8a8890);">LEGAL</span>
+          <h1 style="font-size:56px; font-weight:500; letter-spacing:-2px; line-height:1.1; margin:16px 0 0;">Terms of Service</h1>
+          <p style="font-size:16px; color:var(--color-text-meta,#8a8890); margin:18px 0 0;">Last updated 21 August 2026 · Effective for all Zippet accounts</p>
+        </section>
+
+        <div style="display:grid; grid-template-columns:250px 1fr; gap:64px; padding:56px 24px 96px;">
+          <nav style="position:sticky; top:96px; align-self:start; display:flex; flex-direction:column; gap:12px; font-size:15px; color:var(--color-text-muted,#6f6d75);">
+            <span style="font-size:13px; font-weight:700; letter-spacing:0.6px; color:var(--color-text-meta,#8a8890); margin-bottom:4px;">ON THIS PAGE</span>
+            <a href="#accept" style="color:var(--color-text-muted,#6f6d75);">1. Accepting these terms</a>
+            <a href="#account" style="color:var(--color-text-muted,#6f6d75);">2. Your account</a>
+            <a href="#use" style="color:var(--color-text-muted,#6f6d75);">3. Acceptable use</a>
+            <a href="#content" style="color:var(--color-text-muted,#6f6d75);">4. Your content</a>
+            <a href="#plans" style="color:var(--color-text-muted,#6f6d75);">5. Plans and payment</a>
+            <a href="#ip" style="color:var(--color-text-muted,#6f6d75);">6. Our intellectual property</a>
+            <a href="#thirdparty" style="color:var(--color-text-muted,#6f6d75);">7. Third-party services</a>
+            <a href="#termination" style="color:var(--color-text-muted,#6f6d75);">8. Suspension and termination</a>
+            <a href="#warranty" style="color:var(--color-text-muted,#6f6d75);">9. Disclaimers</a>
+            <a href="#liability" style="color:var(--color-text-muted,#6f6d75);">10. Limitation of liability</a>
+            <a href="#changes" style="color:var(--color-text-muted,#6f6d75);">11. Changes to these terms</a>
+            <a href="#contact" style="color:var(--color-text-muted,#6f6d75);">12. Contact</a>
+          </nav>
+
+          <article style="max-width:680px; display:flex; flex-direction:column; gap:44px;">
+            <div style="background:var(--color-accent-tint-2,#f3faf6); border-radius:16px; padding:24px 26px;">
+              <strong style="font-size:15px; font-weight:600;">In short</strong>
+              <p style="font-size:16px; line-height:1.65; color:var(--color-text-1,#3f3d43); margin:8px 0 0; text-wrap:pretty;">You keep your saved content. We keep the service running and don't sell your data. Don't use Zippet to break the law or to scrape other people's sites at scale. Either of us can end the relationship at any time.</p>
+            </div>
+
+            <section id="accept" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">1. Accepting these terms</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">These terms are an agreement between you and Zippet. By creating an account, installing the browser extension, or using any part of the service, you agree to them. If you are using Zippet on behalf of an organisation, you confirm you have authority to accept these terms for that organisation.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">You must be at least 13 years old to use Zippet, and old enough to form a binding contract where you live.</p>
+            </section>
+
+            <section id="account" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">2. Your account</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Zippet accounts are created by signing in with Google. You are responsible for keeping that Google account secure, and for everything that happens under your Zippet account. Tell us promptly if you believe someone else has access.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">One person, one account. You may not share credentials or resell access to Zippet.</p>
+            </section>
+
+            <section id="use" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">3. Acceptable use</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">You agree not to:</p>
+              <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px;">
+                <li style="display:flex; gap:12px; font-size:17px; line-height:1.6; color:var(--color-text-1,#3f3d43);"><span style="color:var(--accent,#0E9F6E); font-weight:700;">·</span>Use Zippet for anything illegal, or to store material you have no right to store.</li>
+                <li style="display:flex; gap:12px; font-size:17px; line-height:1.6; color:var(--color-text-1,#3f3d43);"><span style="color:var(--accent,#0E9F6E); font-weight:700;">·</span>Bypass rate limits, or use the extension to bulk-scrape sites or circumvent paywalls.</li>
+                <li style="display:flex; gap:12px; font-size:17px; line-height:1.6; color:var(--color-text-1,#3f3d43);"><span style="color:var(--accent,#0E9F6E); font-weight:700;">·</span>Reverse engineer, resell, or build a competing product from the service.</li>
+                <li style="display:flex; gap:12px; font-size:17px; line-height:1.6; color:var(--color-text-1,#3f3d43);"><span style="color:var(--accent,#0E9F6E); font-weight:700;">·</span>Interfere with the service's security, availability, or other users' accounts.</li>
+              </ul>
+            </section>
+
+            <section id="content" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">4. Your content</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Everything you save to Zippet (links, highlights, notes, files) stays yours. You grant Zippet a limited licence to store, index, summarise, and display that content for the sole purpose of providing the service to you. We do not use your saved content to train third-party models, and we do not sell it.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">You can export your library at any time from account settings, and deleting your account deletes your content as described in the <a href="/privacy" style="text-decoration:underline; text-decoration-color:var(--color-border-strong,#c9c5c8);">Privacy Policy</a>.</p>
+            </section>
+
+            <section id="plans" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">5. Plans and payment</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Zippet has a free plan and paid plans. Paid plans are billed in advance, monthly or annually, and renew automatically until cancelled. Cancelling stops future charges and keeps your plan active until the end of the current period; we don't pro-rate partial periods.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">If we change prices, we'll give you at least 30 days' notice before the change applies to your subscription.</p>
+            </section>
+
+            <section id="ip" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">6. Our intellectual property</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">The Zippet software, name, logo, and design are ours. These terms don't give you any right to use them beyond using the service as intended.</p>
+            </section>
+
+            <section id="thirdparty" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">7. Third-party services</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Zippet relies on third parties for sign-in, hosting, payments, and search infrastructure. Their terms govern their own services. Zippet isn't responsible for the content of sites you save, or for changes those sites make to their content after you save it.</p>
+            </section>
+
+            <section id="termination" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">8. Suspension and termination</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">You can delete your account at any time. We may suspend or terminate an account that breaks these terms, creates risk for other users, or is required to be closed by law. Where it's reasonable to do so, we'll tell you first and give you a chance to export your library.</p>
+            </section>
+
+            <section id="warranty" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">9. Disclaimers</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Zippet is provided as is. We work hard on reliability, but we don't promise the service will be uninterrupted, error-free, or that automatic summaries and tags will always be accurate. Keep your own copies of anything you can't afford to lose.</p>
+            </section>
+
+            <section id="liability" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">10. Limitation of liability</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">To the extent the law allows, Zippet is not liable for indirect, incidental, or consequential damages, or for lost profits or data. Our total liability for any claim relating to the service is limited to the amount you paid us in the twelve months before the claim arose.</p>
+            </section>
+
+            <section id="changes" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">11. Changes to these terms</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">We may update these terms as the product changes. For material changes we'll email account holders and post a notice in the app at least 14 days before they take effect. Continuing to use Zippet after that means you accept the updated terms.</p>
+            </section>
+
+            <section id="contact" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">12. Contact</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Questions about these terms: <a href="mailto:legal@getzippet.com" style="text-decoration:underline; text-decoration-color:var(--color-border-strong,#c9c5c8);">legal@getzippet.com</a>.</p>
+            </section>
+          </article>
+        </div>
+
+      <Footer />
+    </div>
+  </div>
+</Layout>

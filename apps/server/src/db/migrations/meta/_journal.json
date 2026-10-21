@@ -36,6 +36,13 @@
       "when": 1786621367018,
       "tag": "0004_curved_wilson_fisk",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1786678679898,
+      "tag": "0005_lowly_mad_thinker",
+      "breakpoints": true
     }
   ]
 }

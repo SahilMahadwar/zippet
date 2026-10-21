@@ -1,0 +1,111 @@
+/* ---------------------------------------------------------------------------
+   Tailwind v4 — deliberately loaded WITHOUT preflight.
+
+   The Zippet design uses inline styles only and relies on browser defaults
+   ("No CSS framework. Inline styles only, no utility classes" — Design System
+   §Intro). Tailwind's preflight would zero heading margins, force `svg {
+   display:block }` and reset borders, all of which would visibly change the
+   ported pages. Importing theme + utilities only gives us the @theme token
+   layer and utility classes for future work while leaving the design untouched.
+   --------------------------------------------------------------------------- */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "./tokens.css";
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* ---------------------------------------------------------------------------
+   Base + motion — copied verbatim from the <style> block of
+   ZIPPET/Zippet Homepage.dc.html. Do not restyle; this is the design as shipped.
+   --------------------------------------------------------------------------- */
+/* The artboard shipped `overflow-x:hidden` here to contain the hero's radial
+   glows. On `body` that creates a scroll container, so `position:sticky` on the
+   header resolves against body's scrollport while the page actually scrolls on
+   `html` -- the header never sticks. `clip` clips identically WITHOUT creating a
+   scroll container, so the design's own position:sticky works as written. */
+html,body{margin:0;padding:0;background:var(--color-bg,#fff);overflow-x:clip;}
+
+/* Browsers scope [hidden]{display:none} to the HTML namespace, so <svg hidden>
+   stays visible -- and the FAQ toggles icon SVGs. Tailwind preflight ships a
+   namespace-agnostic version of this rule; we load Tailwind without preflight,
+   so restore just this one. !important because the icons carry inline styles. */
+[hidden]:not([hidden="until-found"]){display:none !important;}
+body{font-family:var(--font-sans,'Archivo',sans-serif);color:var(--color-ink,#111013);-webkit-font-smoothing:antialiased;}
+a{color:var(--color-ink,#111013);text-decoration:none;}
+a:hover{color:var(--accent,#0E9F6E);}
+
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes dashflow{to{stroke-dashoffset:-24}}
+@keyframes blinkc{0%,45%{opacity:1}50%,100%{opacity:0}}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+@keyframes spinslow{to{transform:rotate(360deg)}}
+@keyframes slidein{0%{opacity:0;transform:translateY(16px)}10%,84%{opacity:1;transform:translateY(0)}94%,100%{opacity:0;transform:translateY(-6px)}}
+@keyframes tagpop{0%,6%{opacity:0;transform:scale(.5)}14%,88%{opacity:1;transform:scale(1)}96%,100%{opacity:0;transform:scale(.5)}}
+@keyframes qcycle{0%,4%{opacity:0;transform:translateY(8px)}9%,29%{opacity:1;transform:translateY(0)}34%,100%{opacity:0;transform:translateY(-8px)}}
+@keyframes impbar{0%{width:12%}55%,100%{width:88%}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------------------------------------------------------------------------
+   Hover states.
+   The canvas expressed these as a `style-hover` attribute, which no browser
+   understands. Transcribed here as real CSS — the values are exactly those
+   documented in Design System §05: "Primary hover: filter:brightness(1.06) /
+   Dark hover: background -> #2b2930 / Secondary hover: border -> #c9c5c8".
+   --------------------------------------------------------------------------- */
+.btn-primary:hover{filter:brightness(1.06);color:#fff;}
+.btn-dark:hover{background:var(--color-ink-soft,#2b2930);color:#fff;}
+.btn-secondary:hover{border-color:var(--color-border-strong,#c9c5c8);color:var(--color-ink,#111013);}
+.btn-tint:hover{border-color:var(--color-accent-border,#d3ebdd);color:var(--color-ink,#111013);}
+.btn-dark-outline:hover{border-color:var(--color-dark-text-3,#8a8085);color:#fff;}
+.link-ink:hover{color:var(--color-ink,#111013);}
+.link-accent:hover{color:var(--color-accent-deep,#0B7F58);}
+.link-accent-underline:hover{color:var(--color-accent-deep,#0B7F58);text-decoration:underline;}
+.hov-brighten:hover{filter:brightness(1.06);}
+.hov-ink-soft:hover{background:var(--color-ink-soft,#2b2930);}
+.hov-border-strong:hover{border-color:var(--color-border-strong,#c9c5c8);}
+.hov-accent-border-bg:hover{background:var(--color-accent-border,#d3ebdd);}
+.hov-dark-raised:hover{background:var(--color-dark-raised,#3f363b);}
+
+/* The header CTA appears only after the hero has scrolled past, so it isn't
+   echoing the hero's own "Add to Chrome" while that is still on screen.
+   Hidden with `visibility`, never `display`: the header's right-hand group is
+   right-aligned, so a zero-width button would let "Login" sit flush to the
+   edge and jump inwards on reveal. Holding the box means nothing moves.
+   `prefers-reduced-motion` above zeroes the duration, so it simply snaps. */
+[data-chrome-cta]{
+  visibility:hidden;
+  opacity:0;
+  transform:translateX(6px);
+  transition:opacity .24s ease, transform .24s ease, visibility .24s;
+}
+[data-chrome-cta].is-visible{
+  visibility:visible;
+  opacity:1;
+  transform:none;
+}
+
+/* FAQ rows are keyboard-operable; give them the focus ring §07 asks for. */
+[data-faq-row]:focus-visible{outline:2px solid var(--accent,#0E9F6E);outline-offset:2px;}
+
+/* §06: "Everything loops, nothing depends on scroll. All decorative — safe to
+   disable under prefers-reduced-motion." */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Legal pages: anchor landing.
+   /privacy and /terms carry a sticky "ON THIS PAGE" nav whose links jump to
+   the numbered sections. The shared header is sticky too, so without this the
+   target heading lands underneath it. 96px is the design's own offset for
+   that nav (`position:sticky; top:96px`).
+
+   This is a stylesheet rule on purpose: the porter's fidelity check diffs tag
+   names, visible text and inline `style="..."` declarations, so a rule that
+   touches no markup cannot move any of the three.
+   --------------------------------------------------------------------------- */
+article > section[id] { scroll-margin-top: 96px; }

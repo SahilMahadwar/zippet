@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard/index'
 import { Route as DashboardArchiveRouteImport } from './routes/_dashboard/archive'
 import { Route as DashboardFavoritesRouteImport } from './routes/_dashboard/favorites'
+import { Route as DashboardForYouRouteImport } from './routes/_dashboard/for-you'
 import { Route as DashboardRecentRouteImport } from './routes/_dashboard/recent'
 import { Route as DashboardSettingsRouteImport } from './routes/_dashboard/settings'
 import { Route as DashboardToReadRouteImport } from './routes/_dashboard/to-read'
@@ -48,6 +49,11 @@ const DashboardArchiveRoute = DashboardArchiveRouteImport.update({
 const DashboardFavoritesRoute = DashboardFavoritesRouteImport.update({
   id: '/favorites',
   path: '/favorites',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardForYouRoute = DashboardForYouRouteImport.update({
+  id: '/for-you',
+  path: '/for-you',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardRecentRoute = DashboardRecentRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/archive': typeof DashboardArchiveRoute
   '/favorites': typeof DashboardFavoritesRoute
+  '/for-you': typeof DashboardForYouRoute
   '/recent': typeof DashboardRecentRoute
   '/settings': typeof DashboardSettingsRoute
   '/to-read': typeof DashboardToReadRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/archive': typeof DashboardArchiveRoute
   '/favorites': typeof DashboardFavoritesRoute
+  '/for-you': typeof DashboardForYouRoute
   '/recent': typeof DashboardRecentRoute
   '/settings': typeof DashboardSettingsRoute
   '/to-read': typeof DashboardToReadRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_dashboard/archive': typeof DashboardArchiveRoute
   '/_dashboard/favorites': typeof DashboardFavoritesRoute
+  '/_dashboard/for-you': typeof DashboardForYouRoute
   '/_dashboard/recent': typeof DashboardRecentRoute
   '/_dashboard/settings': typeof DashboardSettingsRoute
   '/_dashboard/to-read': typeof DashboardToReadRoute
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/archive'
     | '/favorites'
+    | '/for-you'
     | '/recent'
     | '/settings'
     | '/to-read'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/archive'
     | '/favorites'
+    | '/for-you'
     | '/recent'
     | '/settings'
     | '/to-read'
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_dashboard/archive'
     | '/_dashboard/favorites'
+    | '/_dashboard/for-you'
     | '/_dashboard/recent'
     | '/_dashboard/settings'
     | '/_dashboard/to-read'
@@ -257,6 +269,13 @@ declare module '@tanstack/react-router' {
       path: '/favorites'
       fullPath: '/favorites'
       preLoaderRoute: typeof DashboardFavoritesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/for-you': {
+      id: '/_dashboard/for-you'
+      path: '/for-you'
+      fullPath: '/for-you'
+      preLoaderRoute: typeof DashboardForYouRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/_dashboard/recent': {
@@ -342,6 +361,7 @@ declare module '@tanstack/react-router' {
 interface DashboardRouteChildren {
   DashboardArchiveRoute: typeof DashboardArchiveRoute
   DashboardFavoritesRoute: typeof DashboardFavoritesRoute
+  DashboardForYouRoute: typeof DashboardForYouRoute
   DashboardRecentRoute: typeof DashboardRecentRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardToReadRoute: typeof DashboardToReadRoute
@@ -359,6 +379,7 @@ interface DashboardRouteChildren {
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardArchiveRoute: DashboardArchiveRoute,
   DashboardFavoritesRoute: DashboardFavoritesRoute,
+  DashboardForYouRoute: DashboardForYouRoute,
   DashboardRecentRoute: DashboardRecentRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardToReadRoute: DashboardToReadRoute,

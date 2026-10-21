@@ -1,0 +1,96 @@
+# Global SEO settings. Every per-route record in ../seo/ inherits from here.
+
+name: Zippet
+legalName: Zippet
+
+# The production origin. `site:` in astro.config.ts reads straight from here, so
+# this is the single place to change it. Canonical URLs, og:url, the sitemap and
+# Umami's data-domains are all derived from it.
+#
+# A *.workers.dev or *.pages.dev host here is treated as a preview by the SEO
+# layer: every page is forced to noindex so a throwaway URL cannot get indexed
+# and compete with the real domain later. This is a real domain, so indexing is
+# on -- see isPreviewHost() in src/lib/seo/routes.ts.
+url: https://getzippet.com
+
+locale: en-US
+localeOg: en_US
+
+# "%s" is a record's `title`. Never applied to `titleOverride`.
+titleTemplate: "%s · Zippet"
+
+defaultTitle: Zippet - one searchable library for everything you save
+defaultDescription: >-
+  Everything you save online, in one searchable library. Zippet organizes it for
+  you and finds the right thing later, even when you can't remember where you
+  put it.
+
+# The last-resort card, for a page with no SEO record of its own (the 404, say).
+# Every record-backed route uses the card generated for it by
+# src/pages/og/[...route].ts instead, so this is only ever the fallback -- and
+# it points at the homepage's generated card rather than a hand-made file, so
+# there is no second asset to keep in sync. Leaving src empty is still valid:
+# <SEO> omits the whole og:image block rather than pointing at a 404.
+defaultOgImage:
+  src: /og/index.png
+  width: 1200
+  height: 630
+  alt: Zippet - one searchable library for everything you save
+  type: image/png
+
+twitter:
+  site: ""
+  creator: ""
+  defaultCard: summary_large_image
+
+organization:
+  logo: ""
+  logoWidth: 512
+  logoHeight: 512
+  email: ""
+  foundingDate: "2026"
+  sameAs: []
+
+website:
+  # e.g. /search?q={search_term_string} -- empty disables SearchAction.
+  searchAction: ""
+
+# Analytics. Umami is cookieless and stores no personal data, so it needs no
+# consent banner. An empty websiteId disables the script outright, which keeps a
+# fork or a local checkout from reporting into the real dashboard. The tag is
+# also never emitted by `astro dev` -- see src/components/analytics/Analytics.astro.
+analytics:
+  umami:
+    enabled: true
+    websiteId: e3594231-13ef-4782-bd94-42fe49268e8a
+    scriptUrl: https://cloud.umami.is/script.js
+    # Empty derives the hostname from `url` above, so it corrects itself once
+    # the real origin lands. Set explicitly to cover both apex and www.
+    domains: []
+    # Routes that never report. /styleguide is the internal design reference --
+    # it is already noindex, and browsing it is not real traffic.
+    excludeRoutes:
+      - /styleguide
+    tag: ""
+    respectDoNotTrack: false
+    excludeSearch: false
+
+verification:
+  google: ""
+  bing: ""
+  pinterest: ""
+  yandex: ""
+
+robots:
+  groups:
+    - userAgent: ["*"]
+      allow: ["/"]
+      disallow: []
+      crawlDelay: null
+  extraSitemaps: []
+  host: ""
+
+# Note the deliberate omission: /styleguide is NOT disallowed here. It carries
+# noindex in its own record instead. Disallowing a URL stops the crawler from
+# ever fetching it, so it never sees the noindex -- the classic own-goal.
+# robots.txt disallow is for URLs that must never be *fetched*.

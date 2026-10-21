@@ -1,0 +1,33 @@
+# Not built yet -- the artboard exists in ZIPPET/ but no page is ported.
+# The record is inert until src/pages/how-it-works.astro lands; seo-audit reports
+# it as a pending route rather than an error.
+
+title: How Zippet works
+titleOverride: ""
+description: >-
+  Save a link, and Zippet reads it, organizes it and keeps the context around it so you can find it later.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: true
+  follow: true
+
+og:
+  type: website
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: true
+  priority: 0.8
+  changefreq: monthly
+  lastmod: ""
+
+structuredData:
+  - discriminant: WebPage
+    value: null

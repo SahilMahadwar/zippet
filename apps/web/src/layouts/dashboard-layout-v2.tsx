@@ -40,6 +40,7 @@ import {
   Library,
   LogOut,
   Settings,
+  Sparkle,
   Sparkles,
   Star,
 } from "lucide-react";
@@ -106,6 +107,27 @@ export function DashboardLayoutV2() {
           </SidebarHeader>
 
           <SidebarContent>
+            {/* Its own group: the one below is labelled "Library", and this is a
+                daily surface rather than a slice of it. */}
+            <SidebarGroup>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={location.pathname === "/for-you"}
+                      tooltip="For You"
+                    >
+                      <Link to="/for-you">
+                        <Sparkle />
+                        <span>For You</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
             <SidebarGroup>
               <SidebarGroupLabel>Library</SidebarGroupLabel>
               <SidebarGroupContent>

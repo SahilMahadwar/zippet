@@ -1,0 +1,38 @@
+# The interstitial the "Add to Chrome" and "Login" CTAs point at while the
+# extension is in review. Deliberately noindex: it duplicates the homepage's
+# pitch with none of its content, and it is meant to disappear at launch --
+# an indexed "coming soon" outliving the launch is the classic own-goal.
+#
+# noindex + sitemap.include:false is the consistent pair; seo-audit warns when
+# a route is indexable but absent from the sitemap, not the other way round.
+
+title: Coming soon
+titleOverride: ""
+description: >-
+  Zippet is in final testing. The Chrome extension and your library go live as
+  soon as the store review clears.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: false
+  follow: true
+
+og:
+  type: website
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: false
+  priority: 0.3
+  changefreq: monthly
+  lastmod: ""
+
+structuredData:
+  - discriminant: WebPage
+    value: null

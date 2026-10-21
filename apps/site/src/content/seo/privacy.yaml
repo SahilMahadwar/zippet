@@ -1,0 +1,33 @@
+# Not built yet -- the artboard exists in ZIPPET/ but no page is ported.
+# The record is inert until src/pages/privacy.astro lands; seo-audit reports
+# it as a pending route rather than an error.
+
+title: Privacy Policy
+titleOverride: ""
+description: >-
+  How Zippet collects, stores and protects your data. Your library stays yours.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: true
+  follow: true
+
+og:
+  type: website
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: true
+  priority: 0.3
+  changefreq: monthly
+  lastmod: ""
+
+structuredData:
+  - discriminant: WebPage
+    value: null

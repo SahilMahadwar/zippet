@@ -3,7 +3,12 @@ import { orpc, queryClient } from "@/utils/orpc";
 import type { InfiniteData } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo } from "react";
-import type { Save, SaveListItem, SaveStatus } from "server";
+import type {
+  ForYouToday,
+  Save,
+  SaveListItem,
+  SaveStatus,
+} from "server";
 import { MAX_BULK_IDS } from "server/constants";
 import { toast } from "sonner";
 
@@ -85,12 +90,38 @@ function patchSearchResults(
   );
 }
 
+/**
+ * For You holds its own copy of a save, so starring or archiving from a pick
+ * has to reach it too or the card sits there showing the old state.
+ *
+ * The library's filter is deliberately not applied: a pick is the day's set,
+ * not a query, and archiving something should not make it vanish mid-glance.
+ */
+function patchForYouPicks(
+  ids: ReadonlySet<string>,
+  patch: (save: SaveListItem) => SaveListItem,
+) {
+  queryClient.setQueriesData<ForYouToday>(
+    { queryKey: orpc.forYou.today.key() },
+    (data) =>
+      data
+        ? {
+            ...data,
+            picks: data.picks.map((pick) =>
+              ids.has(pick.id) ? { ...pick, ...patch(pick) } : pick,
+            ),
+          }
+        : data,
+  );
+}
+
 export function patchEachSave(
   ids: ReadonlySet<string>,
   patch: (save: SaveListItem) => SaveListItem,
   filter: LibraryFilter,
 ) {
   patchSearchResults(ids, patch, filter);
+  patchForYouPicks(ids, patch);
 
   queryClient.setQueriesData<ListData>(
     { queryKey: orpc.save.list.key({ type: "infinite" }) },
@@ -132,6 +163,15 @@ function patchSaves(
 }
 
 export function dropSaves(ids: ReadonlySet<string>) {
+  // A deleted save left in today's picks would 404 the moment it was clicked.
+  queryClient.setQueriesData<ForYouToday>(
+    { queryKey: orpc.forYou.today.key() },
+    (data) =>
+      data
+        ? { ...data, picks: data.picks.filter((pick) => !ids.has(pick.id)) }
+        : data,
+  );
+
   queryClient.setQueriesData<SearchData>(
     { queryKey: orpc.save.search.key() },
     (data) => {

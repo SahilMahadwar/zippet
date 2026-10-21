@@ -1,0 +1,58 @@
+---
+/**
+ * Umami tracker.
+ *
+ * A sibling of components/seo/ rather than a member of it: SEO.astro scopes
+ * itself to the head tags the SEO layer owns and disclaims the rest, and
+ * analytics is not SEO. One owner per concern.
+ *
+ * Two independent guards keep your own traffic out of the numbers:
+ *
+ *  1. The tag is not emitted at all unless this is a production build, so
+ *     `astro dev` makes no network calls. `PUBLIC_UMAMI_DEV=1 pnpm dev` opts
+ *     back in when you actually want to verify the integration locally.
+ *  2. `data-domains` is matched against window.location.hostname at runtime,
+ *     which catches preview deploys built from the same production bundle.
+ *
+ * The second does not replace the first -- data-domains still loads the script
+ * and merely declines to send.
+ */
+import { getEntry } from 'astro:content';
+import { normalizePath } from '../../lib/seo/routes';
+import type { SiteSettings } from '../../lib/seo/types';
+
+const settings = await getEntry('site', 'settings');
+if (!settings) {
+  throw new Error('[analytics] src/content/site/settings.yaml is missing or failed to parse.');
+}
+const site = settings.data as SiteSettings;
+const umami = site.analytics.umami;
+
+const allowedHere =
+  import.meta.env.PROD || import.meta.env.PUBLIC_UMAMI_DEV === '1';
+
+const pathname = normalizePath(Astro.url.pathname);
+const excluded = umami.excludeRoutes.map(normalizePath).includes(pathname);
+
+const enabled = umami.enabled && umami.websiteId !== '' && allowedHere && !excluded;
+
+// Empty list derives the hostname from the site origin, so this stays correct
+// on its own once the real production URL replaces the placeholder.
+const domains = umami.domains.length
+  ? umami.domains.join(',')
+  : new URL(site.url).hostname;
+---
+{
+  enabled && (
+    <script
+      is:inline
+      defer
+      src={umami.scriptUrl}
+      data-website-id={umami.websiteId}
+      data-domains={domains}
+      data-tag={umami.tag || undefined}
+      data-do-not-track={umami.respectDoNotTrack ? 'true' : undefined}
+      data-exclude-search={umami.excludeSearch ? 'true' : undefined}
+    />
+  )
+}

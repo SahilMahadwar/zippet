@@ -86,6 +86,13 @@ one is a line in `plugins={{…}}` plus an `@source`, with no rework here.
 (`typeset-notes` / `typeset-reasoning` / `typeset-tool`, defined in `index.css`). Don't
 mount a second `Streamdown` — that is how the config drifts.
 
+There is a fourth preset, **`typeset-reader`**, and it is the odd one out: reader mode does
+not go through Streamdown at all. The extractor emits four block shapes and
+`reader-view.tsx` renders them directly, so no markdown parser is involved and none of the
+boundary rules below apply to it. It is also the only preset whose `--typeset-size` moves at
+runtime, driven by `:root[data-reader-size]` — set from the reader's control and mirrored in
+`index.html`'s pre-paint script so a reload does not flash the default size.
+
 Load-bearing details, roughly in the order they will bite:
 
 - **`pre` must never go back in the map.** Streamdown's default `pre` is not a renderer:
@@ -102,7 +109,10 @@ Load-bearing details, roughly in the order they will bite:
   overrides typeset's relative sizing and leaves GFM footnote markers oversized.
 - **`p` must stay out.** It adds no class, and its unwrapping of image-only and
   code-only paragraphs is what keeps a `<div>` out of a `<p>`.
-- **`@source not inline("space-y-4")` in `index.css` is load-bearing.** Streamdown's root
+- **`@source not inline("space-y-4")` in `index.css` is load-bearing** — and it went missing
+  once already. It was dropped when chat was archived and only came back when the ⌘K panel
+  restored Streamdown on 2026-08-12; between those points nothing rendered markdown, so
+  nothing revealed the gap. If you archive this surface again, that line stays. Streamdown's root
   div carries that utility and is unreachable through `components`. Tailwind compiles
   `space-y-*` to a zeroed `margin-block-start` *and* a bottom margin, and `@layer
   utilities` outranks typeset's `@layer components` by layer order — specificity cannot

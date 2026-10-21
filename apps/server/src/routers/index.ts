@@ -2,6 +2,7 @@ import type { RouterClient } from "@orpc/server";
 import { protectedProcedure, publicProcedure } from "../lib/orpc";
 import { collectionRouter } from "./collection";
 import { exportRouter } from "./export";
+import { forYouRouter } from "./for-you";
 import { folderRouter } from "./folder";
 import { saveRouter } from "./save";
 import { tagRouter } from "./tag";
@@ -24,6 +25,7 @@ export const appRouter = {
   collection: collectionRouter,
   folder: folderRouter,
   export: exportRouter,
+  forYou: forYouRouter,
   token: tokenRouter,
   todo: todoRouter,
 };

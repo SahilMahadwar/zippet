@@ -1,0 +1,33 @@
+# Not built yet -- the artboard exists in ZIPPET/ but no page is ported.
+# The record is inert until src/pages/features.astro lands; seo-audit reports
+# it as a pending route rather than an error.
+
+title: Features
+titleOverride: ""
+description: >-
+  Save from LinkedIn, X, YouTube, Reddit, GitHub and the open web, then find any of it again with a single search.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: true
+  follow: true
+
+og:
+  type: website
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: true
+  priority: 0.9
+  changefreq: monthly
+  lastmod: ""
+
+structuredData:
+  - discriminant: WebPage
+    value: null

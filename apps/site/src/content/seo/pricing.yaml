@@ -1,0 +1,33 @@
+# Not built yet -- the artboard exists in ZIPPET/ but no page is ported.
+# The record is inert until src/pages/pricing.astro lands; seo-audit reports
+# it as a pending route rather than an error.
+
+title: Pricing
+titleOverride: ""
+description: >-
+  Simple pricing for Zippet. Start free, upgrade when your library outgrows it.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: true
+  follow: true
+
+og:
+  type: website
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: true
+  priority: 0.9
+  changefreq: monthly
+  lastmod: ""
+
+structuredData:
+  - discriminant: WebPage
+    value: null

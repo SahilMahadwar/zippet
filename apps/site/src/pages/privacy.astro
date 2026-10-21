@@ -1,0 +1,136 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<!-- Ported verbatim from ZIPPET/Zippet Privacy Policy.dc.html (lines 37-150).
+     Inline styles are the design as shipped - do not restyle.
+     Colours reference tokens with the original literal as fallback.
+     The artboard's own header and footer are dropped; the shared
+     Header.astro / Footer.astro stand in for them. -->
+<Layout>
+  <div style="background:#fff; min-height:100vh;">
+    <Header />
+
+    <div style="max-width:1180px; margin:0 auto; border-left:1px solid var(--color-border-rule,#efedee); border-right:1px solid var(--color-border-rule,#efedee);">
+
+        <section style="padding:72px 24px 48px; border-bottom:1px solid var(--color-border-rule,#efedee);">
+          <span style="font-size:14px; font-weight:700; letter-spacing:0.8px; color:var(--color-text-meta,#8a8890);">LEGAL</span>
+          <h1 style="font-size:56px; font-weight:500; letter-spacing:-2px; line-height:1.1; margin:16px 0 0;">Privacy Policy</h1>
+          <p style="font-size:16px; color:var(--color-text-meta,#8a8890); margin:18px 0 0;">Last updated 21 August 2026 · Applies to the Zippet extension, web app, and website</p>
+        </section>
+
+        <div style="display:grid; grid-template-columns:250px 1fr; gap:64px; padding:56px 24px 96px;">
+          <nav style="position:sticky; top:96px; align-self:start; display:flex; flex-direction:column; gap:12px; font-size:15px; color:var(--color-text-muted,#6f6d75);">
+            <span style="font-size:13px; font-weight:700; letter-spacing:0.6px; color:var(--color-text-meta,#8a8890); margin-bottom:4px;">ON THIS PAGE</span>
+            <a href="#collect" style="color:var(--color-text-muted,#6f6d75);">1. What we collect</a>
+            <a href="#extension" style="color:var(--color-text-muted,#6f6d75);">2. What the extension can see</a>
+            <a href="#why" style="color:var(--color-text-muted,#6f6d75);">3. Why we use it</a>
+            <a href="#never" style="color:var(--color-text-muted,#6f6d75);">4. What we never do</a>
+            <a href="#share" style="color:var(--color-text-muted,#6f6d75);">5. Who we share with</a>
+            <a href="#retention" style="color:var(--color-text-muted,#6f6d75);">6. How long we keep it</a>
+            <a href="#security" style="color:var(--color-text-muted,#6f6d75);">7. Security</a>
+            <a href="#rights" style="color:var(--color-text-muted,#6f6d75);">8. Your rights and controls</a>
+            <a href="#children" style="color:var(--color-text-muted,#6f6d75);">9. Children</a>
+            <a href="#transfers" style="color:var(--color-text-muted,#6f6d75);">10. International transfers</a>
+            <a href="#changes" style="color:var(--color-text-muted,#6f6d75);">11. Changes to this policy</a>
+            <a href="#contact" style="color:var(--color-text-muted,#6f6d75);">12. Contact</a>
+          </nav>
+
+          <article style="max-width:680px; display:flex; flex-direction:column; gap:44px;">
+            <div style="background:var(--color-accent-tint-2,#f3faf6); border-radius:16px; padding:24px 26px;">
+              <strong style="font-size:15px; font-weight:600;">In short</strong>
+              <p style="font-size:16px; line-height:1.65; color:var(--color-text-1,#3f3d43); margin:8px 0 0; text-wrap:pretty;">Google sign-in gives us your name and email, nothing else. The extension only reads a page when you save it. We don't sell your data, don't run ad trackers, and don't train third-party models on your library.</p>
+            </div>
+
+            <section id="collect" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">1. What we collect</h2>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="border:1px solid var(--color-border-inner,#f1eef0); border-radius:12px; padding:18px 20px;">
+                  <strong style="font-size:16px; font-weight:600;">Account data</strong>
+                  <p style="font-size:16px; line-height:1.6; color:var(--color-text-muted,#6f6d75); margin:6px 0 0;">Your name, email address, profile picture, and Google account ID: the basic profile scope, received when you sign in.</p>
+                </div>
+                <div style="border:1px solid var(--color-border-inner,#f1eef0); border-radius:12px; padding:18px 20px;">
+                  <strong style="font-size:16px; font-weight:600;">Library data</strong>
+                  <p style="font-size:16px; line-height:1.6; color:var(--color-text-muted,#6f6d75); margin:6px 0 0;">The items you save: URLs, page titles, the text we extract for search, your highlights, notes, tags, and folders.</p>
+                </div>
+                <div style="border:1px solid var(--color-border-inner,#f1eef0); border-radius:12px; padding:18px 20px;">
+                  <strong style="font-size:16px; font-weight:600;">Usage and device data</strong>
+                  <p style="font-size:16px; line-height:1.6; color:var(--color-text-muted,#6f6d75); margin:6px 0 0;">Browser and operating system, app version, feature events, and error reports. Used to fix bugs and decide what to build.</p>
+                </div>
+                <div style="border:1px solid var(--color-border-inner,#f1eef0); border-radius:12px; padding:18px 20px;">
+                  <strong style="font-size:16px; font-weight:600;">Billing data</strong>
+                  <p style="font-size:16px; line-height:1.6; color:var(--color-text-muted,#6f6d75); margin:6px 0 0;">Plan, billing country, and invoice history. Card details go to our payment processor; we never see or store them.</p>
+                </div>
+              </div>
+            </section>
+
+            <section id="extension" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">2. What the extension can see</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">The Zippet extension reads page content only when you actively save a page or trigger a highlight. It does not run in the background on every tab, does not log your browsing history, and does not read pages you never save.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Signing in with Google grants only the basic profile scope. Zippet cannot read your Gmail, Drive, Calendar, or contacts, and cannot post anything on your behalf.</p>
+            </section>
+
+            <section id="why" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">3. Why we use it</h2>
+              <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px;">
+                <li style="display:flex; gap:12px; font-size:17px; line-height:1.6; color:var(--color-text-1,#3f3d43);"><span style="color:var(--accent,#0E9F6E); font-weight:700;">·</span>To run the service: store your library, sync it across devices, and make it searchable.</li>
+                <li style="display:flex; gap:12px; font-size:17px; line-height:1.6; color:var(--color-text-1,#3f3d43);"><span style="color:var(--accent,#0E9F6E); font-weight:700;">·</span>To generate summaries and tags for the items you save.</li>
+                <li style="display:flex; gap:12px; font-size:17px; line-height:1.6; color:var(--color-text-1,#3f3d43);"><span style="color:var(--accent,#0E9F6E); font-weight:700;">·</span>To provide support, handle billing, and send essential account emails.</li>
+                <li style="display:flex; gap:12px; font-size:17px; line-height:1.6; color:var(--color-text-1,#3f3d43);"><span style="color:var(--accent,#0E9F6E); font-weight:700;">·</span>To keep the service secure and prevent abuse.</li>
+              </ul>
+            </section>
+
+            <section id="never" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">4. What we never do</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">We don't sell or rent your personal data. We don't embed advertising or third-party tracking pixels in the app or the extension. We don't use your saved content to train third-party AI models, and we don't share it with other users unless you explicitly share a folder.</p>
+            </section>
+
+            <section id="share" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">5. Who we share with</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">We use a small number of processors to operate Zippet: cloud hosting and databases, a payment processor, an email delivery provider, an error-monitoring service, and a model provider for summaries and tags. Each is contractually limited to processing data on our instructions.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">We may also disclose data where legally required, or to protect the rights and safety of users, and we'll notify you unless the law prevents it.</p>
+            </section>
+
+            <section id="retention" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">6. How long we keep it</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Library data is kept while your account is open. Deleted items sit in trash for 30 days, then are removed. Deleting your account removes your library and profile within 30 days, and from encrypted backups within 90 days. We retain invoices for as long as tax law requires.</p>
+            </section>
+
+            <section id="security" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">7. Security</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Data is encrypted in transit with TLS and at rest. Internal access is role-based, logged, and limited to staff who need it for support or operations. If a breach affects your data, we'll notify you and the relevant regulator without undue delay.</p>
+            </section>
+
+            <section id="rights" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">8. Your rights and controls</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">You can export your entire library, correct your profile, turn off automatic summaries, opt out of product analytics, and delete your account, all from account settings. Depending on where you live, you may also have rights to access, restrict, or object to processing, and to lodge a complaint with your data protection authority.</p>
+            </section>
+
+            <section id="children" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">9. Children</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Zippet isn't intended for children under 13. If we learn we've collected data from a child under 13, we delete it.</p>
+            </section>
+
+            <section id="transfers" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">10. International transfers</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Zippet is operated from the United States and data may be processed there and in the EU. Where we transfer personal data out of the EEA or UK, we rely on Standard Contractual Clauses and equivalent safeguards.</p>
+            </section>
+
+            <section id="changes" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">11. Changes to this policy</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">We'll post updates here and change the date at the top. For material changes affecting how we use your data, we'll email account holders at least 14 days in advance.</p>
+            </section>
+
+            <section id="contact" style="display:flex; flex-direction:column; gap:14px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">12. Contact</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Privacy questions or requests: <a href="mailto:privacy@getzippet.com" style="text-decoration:underline; text-decoration-color:var(--color-border-strong,#c9c5c8);">privacy@getzippet.com</a>. We answer within 30 days.</p>
+            </section>
+          </article>
+        </div>
+
+      <Footer />
+    </div>
+  </div>
+</Layout>

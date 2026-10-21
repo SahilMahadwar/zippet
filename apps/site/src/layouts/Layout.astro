@@ -1,0 +1,61 @@
+---
+import '../styles/global.css';
+import { getEntry } from 'astro:content';
+import SEO from '../components/seo/SEO.astro';
+import Analytics from '../components/analytics/Analytics.astro';
+import type { SeoOverrides, SiteSettings } from '../lib/seo/types';
+
+interface Props {
+  /**
+   * @deprecated Seeded into src/content/seo/<route>.yml, which now owns it.
+   * Kept as a fallback so the porter-generated pages keep building unchanged.
+   */
+  title?: string;
+  /** @deprecated See `title`. */
+  description?: string;
+  /** Explicit SEO record id when it cannot be derived from the pathname. */
+  seoId?: string;
+  /** Highest-precedence overrides, for pages that compute their own metadata. */
+  seo?: SeoOverrides;
+}
+
+const { title, description, seoId, seo } = Astro.props;
+
+// `lang` is the one settings-driven value up here. It is not SEO's to own --
+// it is a document attribute a screen reader and a translator act on -- but it
+// has exactly one correct source, and hardcoding "en" next to a `locale:` field
+// that says otherwise is how the two drift.
+const settings = await getEntry('site', 'settings');
+const lang = (settings?.data as SiteSettings | undefined)?.locale ?? 'en';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48 256x256" />
+    <!-- iOS ignores the SVG and composites a transparent PNG onto black, so
+         apple-touch-icon.png is drawn opaque. All three raster icons are the
+         same mark as favicon.svg -- see src/assets/README.md to regenerate. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" />
+    <SEO
+      seoId={seoId}
+      fallback={{ titleOverride: title, description }}
+      override={seo}
+    />
+    <Analytics />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

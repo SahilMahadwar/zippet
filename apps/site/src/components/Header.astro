@@ -1,0 +1,28 @@
+---
+// Site header. Sticky, hairline bottom rule.
+import { Icon } from 'astro-icon/components';
+---
+
+<!-- Ported verbatim from ZIPPET/Zippet Homepage.dc.html (lines 33-52).
+     Inline styles are the design as shipped - do not restyle.
+     Colours reference tokens with the original literal as fallback. -->
+<header style="border-bottom:1px solid var(--color-border-rule-2,#ececec); background:#fff; position:sticky; top:0; z-index:50;">
+  <div style="width:100%; max-width:1182px; box-sizing:border-box; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 32px; border-left:1px solid var(--color-border-rule,#efedee); border-right:1px solid var(--color-border-rule,#efedee);">
+    <div style="display:flex; align-items:center; gap:36px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <svg width="26" height="26" viewBox="0 0 48 48"><rect x="14" y="9" width="26" height="8" rx="4" fill="var(--accent,#0E9F6E)"></rect><rect x="11" y="20" width="26" height="8" rx="4" fill="var(--accent,#0E9F6E)" opacity="0.5"></rect><rect x="8" y="31" width="26" height="8" rx="4" fill="var(--accent,#0E9F6E)"></rect></svg>
+        <span style="font-size:20px; font-weight:700; letter-spacing:-0.3px;">Zippet</span>
+      </div>
+      <nav style="display:flex; align-items:center; gap:28px; font-size:16px; color:var(--color-text-1,#3f3d43);">
+      <a href="#how" style="color:var(--color-text-1,#3f3d43);">How Zippet works</a>
+      <a href="#features" style="color:var(--color-text-1,#3f3d43);">Features</a>
+      <a href="#ask" style="color:var(--color-text-1,#3f3d43);">Ask your library</a>
+      <a href="#faq" style="color:var(--color-text-1,#3f3d43);">FAQ</a>
+      </nav>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <a data-chrome-cta href="/coming-soon" style="display:inline-flex; align-items:center; gap:9px; background:#fff; color:var(--color-ink,#111013); font-size:16px; font-weight:600; padding:10px 20px; border-radius:10px; border:1px solid var(--color-border-field,#e7e4e6);" class="btn-secondary"><Icon name="logos:chrome" style="width:16px; height:16px; flex-shrink:0;" />Add to Chrome</a>
+      <a href="/coming-soon" style="background:var(--color-ink,#111013); color:#fff; font-size:16px; font-weight:600; padding:11px 22px; border-radius:10px;" class="btn-dark">Login</a>
+    </div>
+  </div>
+</header>

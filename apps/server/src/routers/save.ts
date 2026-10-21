@@ -1,5 +1,4 @@
 import { db } from "@/db";
-import { collection, saveCollection } from "@/db/schema/collection";
 import type { Save } from "@/db/schema/save";
 import {
   SAVE_STATUSES,
@@ -9,8 +8,6 @@ import {
 } from "@/db/schema/save";
 import type { ContentSource } from "@/db/schema/save-content";
 import { saveContent } from "@/db/schema/save-content";
-import type { MembershipSource } from "@/db/schema/tag";
-import { saveTag, tag } from "@/db/schema/tag";
 import { ORPCError } from "@orpc/server";
 import { env } from "cloudflare:workers";
 import {
@@ -39,6 +36,12 @@ import { ownsFolder } from "../lib/ownership";
 import { readableFor } from "../lib/reader";
 import type { SaveFilter } from "../lib/save-filters";
 import { buildFilters, filterSchema } from "../lib/save-filters";
+import type { SaveListItem } from "../lib/save-memberships";
+import { withMemberships } from "../lib/save-memberships";
+
+// Re-exported because the client types import it from here; the helpers that
+// build it moved into lib so non-router code can reuse them.
+export type { SaveListItem };
 
 const MAX_PAGE_SIZE = 100;
 const RECENT_WINDOW_DAYS = 7;
@@ -128,11 +131,6 @@ function rank(
   });
 }
 
-export type SaveListItem = Save & {
-  tags: { id: string; name: string; slug: string; source: MembershipSource }[];
-  collections: { id: string; name: string; slug: string }[];
-};
-
 type SaveSearchPage = { items: SaveListItem[]; total: number };
 
 export type SaveContentResult = {
@@ -145,62 +143,6 @@ type SaveListPage = {
   total: number;
   nextCursor: string | null;
 };
-
-async function membershipsFor(saveIds: string[]) {
-  const tags = new Map<string, SaveListItem["tags"]>();
-  const collections = new Map<string, SaveListItem["collections"]>();
-  if (!saveIds.length) return { tags, collections };
-
-  for (const chunk of idChunks(saveIds)) {
-    const [tagRows, collectionRows] = await Promise.all([
-      db
-        .select({
-          saveId: saveTag.saveId,
-          id: tag.id,
-          name: tag.name,
-          slug: tag.slug,
-          source: saveTag.source,
-        })
-        .from(saveTag)
-        .innerJoin(tag, eq(tag.id, saveTag.tagId))
-        .where(inArray(saveTag.saveId, chunk))
-        .orderBy(asc(tag.name)),
-      db
-        .select({
-          saveId: saveCollection.saveId,
-          id: collection.id,
-          name: collection.name,
-          slug: collection.slug,
-        })
-        .from(saveCollection)
-        .innerJoin(collection, eq(collection.id, saveCollection.collectionId))
-        .where(inArray(saveCollection.saveId, chunk))
-        .orderBy(asc(collection.name)),
-    ]);
-
-    for (const { saveId, ...row } of tagRows) {
-      const list = tags.get(saveId);
-      if (list) list.push(row);
-      else tags.set(saveId, [row]);
-    }
-    for (const { saveId, ...row } of collectionRows) {
-      const list = collections.get(saveId);
-      if (list) list.push(row);
-      else collections.set(saveId, [row]);
-    }
-  }
-
-  return { tags, collections };
-}
-
-async function withMemberships(rows: Save[]): Promise<SaveListItem[]> {
-  const memberships = await membershipsFor(rows.map((row) => row.id));
-  return rows.map((row) => ({
-    ...row,
-    tags: memberships.tags.get(row.id) ?? [],
-    collections: memberships.collections.get(row.id) ?? [],
-  }));
-}
 
 export const saveRouter = {
   create: protectedProcedure

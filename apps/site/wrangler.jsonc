@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // Assets-only Worker: the site is a fully static build, so there is no
+  // `main` script and no @astrojs/cloudflare adapter. Wrangler serves ./dist
+  // directly, including the _redirects and _headers files that
+  // src/integrations/seo-audit.ts emits at build time.
+  "name": "zippet-site",
+  "compatibility_date": "2026-08-21",
+
+  // Apex only. `url` in src/content/site/settings.yaml canonicalises to the
+  // apex, so www must redirect rather than serve the same pages -- add that as
+  // a redirect rule on the zone, not a second custom domain here.
+  "routes": [{ "pattern": "getzippet.com", "custom_domain": true }],
+
+  "assets": {
+    "directory": "./dist",
+    // Serves dist/404.html (from src/pages/404.astro) with a 404 status for any
+    // unmatched path. Without this an unknown URL returns a bare empty 404,
+    // which is a dead end for a visitor arriving on a stale link.
+    "not_found_handling": "404-page",
+
+    // Astro builds directory-format routes (/styleguide/index.html), which
+    // Cloudflare would serve at /styleguide/ and 307 /styleguide onto it. The
+    // SEO layer normalises canonicals WITHOUT a trailing slash, so the default
+    // leaves every sub-route declaring a canonical that redirects to itself.
+    // Dropping the slash makes the server agree with the canonical.
+    "html_handling": "drop-trailing-slash"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}

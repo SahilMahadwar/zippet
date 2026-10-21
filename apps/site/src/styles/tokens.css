@@ -1,0 +1,133 @@
+/* ---------------------------------------------------------------------------
+   Zippet design tokens
+   Transcribed verbatim from "Zippet Design System.dc.html" §01–§04.
+   Nothing here is invented — every value already appears in the design files.
+
+   Change a value here and it flows through the whole site: the ported markup
+   keeps its inline styles but references each colour as
+   `var(--color-x, #original)`, so the fallback preserves the exact design
+   rendering while the variable gives you a single place to retheme.
+   --------------------------------------------------------------------------- */
+
+@theme {
+  /* === §01 COLOUR ======================================================== */
+
+  /* Brand & accent */
+  --color-accent: #0e9f6e;        /* primary CTA, links, active state        */
+  --color-accent-deep: #0b7f58;   /* small accent text — 4.5:1 on tint       */
+  --color-accent-tint: #e9f6f0;   /* tag chips, icon wells, match badges     */
+  --color-accent-tint-2: #f3faf6; /* legal pages: the "In short" callout      */
+  --color-accent-border: #d3ebdd; /* chip outlines, check bullets            */
+  --color-accent-border-2: #bfe5d2;
+  --color-accent-border-3: #e3eee7;
+  --color-star: #ffb020;          /* favourites, hero flash glyph            */
+
+  /* Ink & text ramp — warm greys, a trace of violet-brown, never blue-grey */
+  --color-ink: #111013;           /* headings, body default                  */
+  --color-ink-soft: #2b2930;      /* dark button hover, dark chips           */
+  --color-text-1: #3f3d43;        /* nav links, list copy                    */
+  --color-text-2: #55535b;        /* footer links, in-card prose             */
+  --color-text-muted: #6f6d75;    /* every section subhead                   */
+  --color-text-meta: #8a8890;     /* timestamps, eyebrows, counts            */
+  --color-text-faint: #a5a2a8;    /* disclaimers, fine print                 */
+
+  /* Surfaces */
+  --color-bg: #ffffff;            /* page and card default                   */
+  --color-surface-1: #faf9fa;     /* inset wells, table headers              */
+  --color-surface-2: #f6f4f6;     /* neutral chips, progress tracks          */
+  --color-surface-2-alt: #f4f1f4;
+  --color-surface-2-alt2: #f3f1f3;
+  --color-surface-note: #fdf8e3;  /* founder note                            */
+  --color-surface-mark: #fdf3d7;  /* text highlight                          */
+
+  /* Borders */
+  --color-border-rule: #efedee;   /* section dividers, container edges       */
+  --color-border-rule-2: #ececec;
+  --color-border-card: #eceaec;   /* cards                                   */
+  --color-border-field: #e7e4e6;  /* buttons, inputs                         */
+  --color-border-card-2: #e9e6e8; /* FAQ rows                                */
+  --color-border-inner: #f1eef0;  /* rows nested inside a card               */
+  --color-border-strong: #c9c5c8; /* secondary button hover                  */
+
+  /* Dark section — the one inverted section per page */
+  --color-dark-bg: #332a2e;
+  --color-dark-card: #2b2328;
+  --color-dark-raised: #3f363b;
+  --color-dark-chip: #4a4146;
+  --color-dark-border: #453c41;
+  --color-dark-text-1: #e9e3e6;
+  --color-dark-text-2: #b9b2b5;
+  --color-dark-text-3: #8a8085;
+
+  /* Semantic tag palette — always a pair: tinted bg + saturated text */
+  --color-tag-ai-bg: #e9f6f0;          --color-tag-ai-fg: #0b7f58;
+  --color-tag-databases-bg: #f0edfb;   --color-tag-databases-fg: #7c5ce8;
+  --color-tag-react-bg: #eaf1fe;       --color-tag-react-fg: #2e6bf6;
+  --color-tag-tools-bg: #fef0e8;       --color-tag-tools-fg: #e8632c;
+  --color-tag-design-bg: #fdeef3;      --color-tag-design-fg: #d4526a;
+  --color-tag-performance-bg: #fdf3d7; --color-tag-performance-fg: #b7791f;
+  --color-tag-neutral-bg: #f3f1f3;     --color-tag-neutral-fg: #8a8890;
+
+  /* Source brand colours — only inside source glyphs, never as UI colour */
+  --color-source-reddit: #ff4500;
+  --color-source-linkedin: #0a66c2;
+  --color-source-youtube: #ff0000;
+  --color-source-github: #24292f;
+  --color-source-x: #111013;
+  --color-source-web: #2e6bf6;
+  --color-source-claude: #d97757;
+
+  /* === §02 TYPOGRAPHY ==================================================== */
+  --font-sans: 'Archivo', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --text-display-1: 64px;  /* h1 hero      · 500 · 1.08 · -2.2px */
+  --text-h2: 48px;         /* section head · 500 · 1.12 · -1.7px */
+  --text-h4: 32px;         /* in-panel     · 500 · 1.2  · -1.2px */
+  --text-quote-lead: 28px; /* founder note · 500 · 1.25 · -0.8px */
+  --text-h3: 24px;         /* bento + card · 600 · 1.2  · -0.6px */
+  --text-h5: 20px;         /* FAQ question · 600 · 1.35          */
+  --text-body-lg: 18px;    /* hero sub + section copy            */
+  --text-body-sm: 16px;    /* list + card copy, buttons, nav     */
+  --text-eyebrow: 14px;    /* eyebrow pill, caps label, support  */
+
+  /* === §03 SPACING & LAYOUT ============================================== */
+  --spacing-container: 1180px; /* centred, 1px hairline left/right edges */
+  --spacing-gutter: 24px;      /* every section                          */
+  --spacing-section: 110px;    /* standard vertical rhythm               */
+  --spacing-section-sm: 96px;
+  --spacing-section-xs: 72px;
+  --spacing-split-gap: 72px;   /* the 1fr / 1.05fr signature split       */
+
+  /* === §04 RADIUS & ELEVATION ============================================ */
+  --radius-banner: 6px;   /* full-width CTA banner        */
+  --radius-control: 10px; /* buttons, inputs, list rows   */
+  --radius-nested: 12px;  /* cards nested in a card       */
+  --radius-card: 16px;    /* feature & plan cards         */
+  --radius-card-lg: 20px;
+  --radius-panel: 24px;   /* illustration panels          */
+  --radius-pill: 999px;   /* pills, chips, badges, tracks */
+
+  /* Shadows are tinted, never grey — the tint follows the panel behind it */
+  --shadow-chip: 0 2px 8px rgba(17, 16, 19, 0.04);
+  --shadow-pill: 0 2px 10px rgba(17, 16, 19, 0.05);
+  --shadow-focus-row: 0 6px 14px rgba(17, 16, 19, 0.1);
+  --shadow-float-tile: 0 8px 20px rgba(17, 16, 19, 0.1);
+  --shadow-card-warm: 0 12px 30px rgba(120, 80, 40, 0.14);
+  --shadow-card-lift: 0 18px 44px rgba(80, 50, 120, 0.16);
+}
+
+/* Gradient meshes — six pastels rotate across illustration panels.
+   Never more than one per section, never behind body copy. */
+:root {
+  --mesh-green: linear-gradient(135deg, #cdeedd, #e6ecdf, #fde8dc);
+  --mesh-violet: linear-gradient(135deg, #e9d5f7, #f3e0ef, #fde8dc);
+  --mesh-peach: linear-gradient(135deg, #fbe0d2, #f0dcee, #cdeedd);
+  --mesh-cta: linear-gradient(105deg, #ddefe4 0%, #f0f3ec 34%, #eef3ee 58%, #fbe3d4 100%);
+  --mesh-plum: linear-gradient(135deg, #f0dcee, #f6e6d8, #e6ecdf);
+  --mesh-export: linear-gradient(135deg, #d9c8f5, #ecd6ea, #cdeedd);
+
+  /* The single runtime theming hook the design was built against.
+     Every accent reference in the markup reads `var(--accent, #0E9F6E)`. */
+  --accent: var(--color-accent);
+}

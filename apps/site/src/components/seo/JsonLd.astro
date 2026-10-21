@@ -1,0 +1,17 @@
+---
+/**
+ * Renders one schema.org @graph. Must live in <head> -- tools/port/verify.py
+ * slices the body from the hero <div> to the LAST `</div></div>`, so injecting
+ * markup at the end of <body> would move that anchor and silently truncate the
+ * fidelity comparison into a green-but-meaningless check.
+ */
+import { serializeGraph } from '../../lib/seo/jsonld';
+
+interface Props {
+  graph: Record<string, unknown>[];
+}
+
+const { graph } = Astro.props;
+const payload = graph.length > 0 ? serializeGraph(graph) : '';
+---
+{payload && <script type="application/ld+json" set:html={payload} is:inline />}

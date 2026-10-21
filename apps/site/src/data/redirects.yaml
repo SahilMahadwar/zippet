@@ -1,0 +1,17 @@
+# Redirect rules, consumed at CONFIG time -- which is why this lives in
+# src/data/ and not src/content/. `getCollection()` only exists inside
+# components and endpoints, but astro.config.ts runs before the content layer.
+#
+# Each rule reaches the built site twice:
+#   1. astro.config `redirects:` -> an HTML meta-refresh + canonical stub,
+#      which works on any host including a bare bucket.
+#   2. dist/_redirects, written by src/integrations/seo-audit.ts -> a real
+#      301/302 on Cloudflare Workers static assets.
+#
+# Once Cloudflare is live, set `build: { redirects: false }` in astro.config.ts
+# so the HTML stubs stop duplicating the _redirects rules.
+#
+# Astro's `[param]` syntax is canonical here; the emitter rewrites it to
+# Cloudflare's `:param` form.
+
+rules: []

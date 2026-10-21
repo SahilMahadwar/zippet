@@ -1,0 +1,108 @@
+---
+/**
+ * Emits every head tag the SEO layer owns.
+ *
+ * Deliberately does NOT own charset, viewport, favicon or fonts -- those stay
+ * in Layout.astro so there is exactly one owner per tag and no way to end up
+ * with a duplicate <link rel="icon">.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import { buildGraph } from '../../lib/seo/jsonld';
+import { resolveSeo } from '../../lib/seo/resolve';
+import { pathToRouteId } from '../../lib/seo/routes';
+import type { FaqDoc, SeoOverrides, SeoRecord, SiteSettings } from '../../lib/seo/types';
+import JsonLd from './JsonLd.astro';
+
+interface Props {
+  /** Explicit record id. Defaults to the pathname-derived id. */
+  seoId?: string;
+  /** Lowest precedence -- where Layout.astro's legacy props land. */
+  fallback?: SeoOverrides;
+  /** Highest precedence -- a page deliberately overriding the CMS. */
+  override?: SeoOverrides;
+}
+
+const { seoId, fallback = {}, override = {} } = Astro.props;
+
+if (!Astro.site) {
+  throw new Error(
+    '[seo] `site` is not set in astro.config.ts — canonical and og:url cannot be absolute.',
+  );
+}
+
+const routeId = seoId ?? pathToRouteId(Astro.url.pathname);
+const settings = await getEntry('site', 'settings');
+if (!settings) {
+  throw new Error('[seo] src/content/site/settings.yaml is missing or failed to parse.');
+}
+const site = settings.data as SiteSettings;
+
+// getCollection().find() rather than getEntry(): a route is *allowed* to have
+// no record (404.astro states its metadata inline), and getEntry logs a
+// build-time "Entry seo -> 404 was not found" for the miss. The collection is
+// cached, so this costs nothing over the getEntry it replaces.
+const entry = (await getCollection('seo')).find((e) => e.id === routeId);
+const record = entry?.data as SeoRecord | undefined;
+
+const faq = Object.fromEntries(
+  (await getCollection('faq')).map((e) => [e.id, e.data as FaqDoc]),
+);
+
+const seo = resolveSeo({
+  site,
+  record,
+  fallback,
+  override,
+  pathname: Astro.url.pathname,
+  siteUrl: Astro.site,
+});
+
+const graph = buildGraph({ site, seo, record, faq, extra: override.jsonLd ?? [] });
+const v = seo.verification;
+---
+<title>{seo.title}</title>
+<meta name="description" content={seo.description} />
+<link rel="canonical" href={seo.canonical} />
+<meta name="robots" content={seo.robotsContent} />
+
+<meta property="og:type" content={seo.og.type} />
+<meta property="og:site_name" content={seo.og.siteName} />
+<meta property="og:title" content={seo.og.title} />
+<meta property="og:description" content={seo.og.description} />
+<meta property="og:url" content={seo.og.url} />
+<meta property="og:locale" content={seo.og.locale} />
+{
+  seo.og.image && (
+    <>
+      <meta property="og:image" content={seo.og.image} />
+      <meta property="og:image:secure_url" content={seo.og.image} />
+      {seo.og.imageWidth && (
+        <meta property="og:image:width" content={String(seo.og.imageWidth)} />
+      )}
+      {seo.og.imageHeight && (
+        <meta property="og:image:height" content={String(seo.og.imageHeight)} />
+      )}
+      {seo.og.imageAlt && <meta property="og:image:alt" content={seo.og.imageAlt} />}
+      {seo.og.imageType && <meta property="og:image:type" content={seo.og.imageType} />}
+    </>
+  )
+}
+
+<meta name="twitter:card" content={seo.twitter.card} />
+{seo.twitter.site && <meta name="twitter:site" content={seo.twitter.site} />}
+{seo.twitter.creator && <meta name="twitter:creator" content={seo.twitter.creator} />}
+<meta name="twitter:title" content={seo.twitter.title} />
+<meta name="twitter:description" content={seo.twitter.description} />
+{seo.twitter.image && <meta name="twitter:image" content={seo.twitter.image} />}
+{seo.twitter.imageAlt && <meta name="twitter:image:alt" content={seo.twitter.imageAlt} />}
+
+{seo.alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+
+{v.google && <meta name="google-site-verification" content={v.google} />}
+{v.bing && <meta name="msvalidate.01" content={v.bing} />}
+{v.pinterest && <meta name="p:domain_verify" content={v.pinterest} />}
+{v.yandex && <meta name="yandex-verification" content={v.yandex} />}
+
+<link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+
+<JsonLd graph={graph} />

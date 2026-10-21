@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "rev": 5,
+  "savedAt": "2026-09-17T09:07:35.872Z",
+  "id": "project-1wcguab",
+  "name": "moss",
+  "color": "#0a84ff",
+  "viewport": {
+    "x": -300,
+    "y": 228.98923064166758,
+    "zoom": 1
+  },
+  "nodes": [
+    {
+      "id": "term-msyl3ho5-2d91993a",
+      "kind": "terminal",
+      "position": {
+        "x": 380,
+        "y": 194
+      },
+      "size": {
+        "width": 640,
+        "height": 440
+      },
+      "title": "Claude Code",
+      "titleAuto": true,
+      "color": "#d97757",
+      "group": null,
+      "tags": [],
+      "collapsed": false,
+      "cwd": ".",
+      "agentId": "claude",
+      "agentSessionId": "87959bbf-65e8-4807-8ad2-6ad5b8b08224"
+    },
+    {
+      "id": "term-msyl3wwp-7e689b8b",
+      "kind": "terminal",
+      "position": {
+        "x": 1491.9435709787356,
+        "y": -148.98923064166758
+      },
+      "size": {
+        "width": 640,
+        "height": 440
+      },
+      "title": "Terminal 2",
+      "titleAuto": true,
+      "color": "#32d74b",
+      "group": null,
+      "tags": [],
+      "collapsed": false,
+      "cwd": "."
+    }
+  ],
+  "bridges": [],
+  "ropes": []
+}

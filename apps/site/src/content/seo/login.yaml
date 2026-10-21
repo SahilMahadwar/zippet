@@ -1,0 +1,33 @@
+# Not built yet -- the artboard exists in ZIPPET/ but no page is ported.
+# The record is inert until src/pages/login.astro lands; seo-audit reports
+# it as a pending route rather than an error.
+
+title: Login
+titleOverride: ""
+description: >-
+  Sign in to your Zippet library.
+
+canonical: ""
+routeOverride: ""
+
+robots:
+  index: false
+  follow: true
+
+og:
+  type: website
+
+twitter:
+  card: ""
+
+alternates: []
+
+sitemap:
+  include: false
+  priority: 0.3
+  changefreq: monthly
+  lastmod: ""
+
+structuredData:
+  - discriminant: WebPage
+    value: null
