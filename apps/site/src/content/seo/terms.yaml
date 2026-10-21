@@ -1,11 +1,11 @@
-# Not built yet -- the artboard exists in ZIPPET/ but no page is ported.
-# The record is inert until src/pages/terms.astro lands; seo-audit reports
-# it as a pending route rather than an error.
+# Ported from the Terms artboard by tools/port/build_legal.py. This record
+# owns the page's head; the porter owns the body.
 
 title: Terms of Service
 titleOverride: ""
 description: >-
-  The terms that govern your use of Zippet.
+  The terms for using Zippet: your account, acceptable use, who owns your saved
+  content, plans and payment, and how we handle suspension and changes.
 
 canonical: ""
 routeOverride: ""
