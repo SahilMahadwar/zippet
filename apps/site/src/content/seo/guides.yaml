@@ -14,7 +14,7 @@ canonical: ""
 routeOverride: ""
 
 robots:
-  index: false
+  index: true
   follow: true
 
 og:
@@ -26,10 +26,10 @@ twitter:
 alternates: []
 
 sitemap:
-  include: false
+  include: true
   priority: 0.6
   changefreq: weekly
-  lastmod: ""
+  lastmod: "2026-10-22"
 
 structuredData:
   - discriminant: WebPage

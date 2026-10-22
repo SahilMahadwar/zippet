@@ -12,20 +12,20 @@ limits:
   - You can't export from Chrome on Android or iPhone. Turn on sync, then export from Chrome on a computer signed in to the same account.
   - The file is a snapshot. Bookmarks you add afterwards aren't in it, so export again before you rely on it as a backup.
   - Search inside Chrome only matches bookmark titles and URLs, not what the page was about, which is why big bookmark folders become hard to use.
-draft: true
+draft: false
 ---
-
-<!-- DRAFT: add a screenshot under each step (put the images next to this
-     file in a folder named export-chrome-bookmarks/ and link them as
-     ![alt](./export-chrome-bookmarks/step-1.png)), check every step against
-     the current Chrome release, then set draft: false and flip
-     src/content/seo/guides.yaml to indexable in the same commit. -->
 
 ## Export bookmarks on a computer
 
 1. Open Chrome and press **Ctrl+Shift+O** (Windows, Linux, ChromeOS) or **Cmd+Option+B** (Mac) to open the Bookmark manager. You can also get there from the three-dot menu: **Bookmarks and lists → Bookmark manager**.
-2. In the blue bar at the top of the Bookmark manager, click the **three-dot menu** on the right. This is a different menu from the one in Chrome's toolbar.
+
+   ![Chrome's Bookmark manager with the three-dot menu at the top right highlighted](./export-chrome-bookmarks/step-1.png)
+
+2. At the top right of the Bookmark manager, next to the search box, click the **three-dot menu**. This is a different menu from the one in Chrome's toolbar.
 3. Click **Export bookmarks**.
+
+   ![The Bookmark manager menu open, with Export bookmarks highlighted](./export-chrome-bookmarks/step-2.png)
+
 4. Pick where to save the file and click **Save**. Chrome names it something like `bookmarks_10_21_26.html`.
 
 The file holds every bookmark with its folder structure and the date you added it. Open it in any browser to check it worked.
