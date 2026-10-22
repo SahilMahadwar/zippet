@@ -1,0 +1,84 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<!-- Hand-authored, NOT ported from an artboard: there is no About board in
+     ZIPPET/, so tools/port/ does not own this file and no verify script
+     covers it. The frame (hero band, sticky nav + 680px article, "In short"
+     panel, h2 and body sizes) is copied from privacy.astro so the page reads
+     as part of the same set. Metadata lives in src/content/seo/about.yaml.
+     Every product claim here is one the homepage or the privacy policy
+     already makes; keep it that way. -->
+<Layout>
+  <div style="background:#fff; min-height:100vh;">
+    <Header />
+
+    <div style="max-width:1180px; margin:0 auto; border-left:1px solid var(--color-border-rule,#efedee); border-right:1px solid var(--color-border-rule,#efedee);">
+
+        <section style="padding:72px 24px 48px; border-bottom:1px solid var(--color-border-rule,#efedee);">
+          <span style="font-size:14px; font-weight:700; letter-spacing:0.8px; color:var(--color-text-meta,#8a8890);">ABOUT</span>
+          <h1 style="font-size:56px; font-weight:500; letter-spacing:-2px; line-height:1.1; margin:16px 0 0; text-wrap:balance;">We're building the place your saves go to be found again</h1>
+          <p style="font-size:16px; color:var(--color-text-meta,#8a8890); margin:18px 0 0;">Zippet is an AI bookmark manager for the things you save on X, Reddit, LinkedIn, YouTube, GitHub and the rest of the web.</p>
+        </section>
+
+        <div class="about-grid" style="display:grid; grid-template-columns:250px 1fr; gap:64px; padding:56px 24px 96px;">
+          <nav class="about-nav" style="position:sticky; top:96px; align-self:start; display:flex; flex-direction:column; gap:12px; font-size:15px; color:var(--color-text-muted,#6f6d75);">
+            <span style="font-size:13px; font-weight:700; letter-spacing:0.6px; color:var(--color-text-meta,#8a8890); margin-bottom:4px;">ON THIS PAGE</span>
+            <a href="#why" style="color:var(--color-text-muted,#6f6d75);">Why Zippet exists</a>
+            <a href="#what" style="color:var(--color-text-muted,#6f6d75);">What it does</a>
+            <a href="#believe" style="color:var(--color-text-muted,#6f6d75);">What we believe</a>
+            <a href="#where" style="color:var(--color-text-muted,#6f6d75);">Where we are now</a>
+          </nav>
+
+          <article style="max-width:680px; display:flex; flex-direction:column; gap:44px;">
+            <div style="background:var(--color-accent-tint-2,#f3faf6); border-radius:16px; padding:24px 26px;">
+              <strong style="font-size:15px; font-weight:600;">In short</strong>
+              <p style="font-size:16px; line-height:1.65; color:var(--color-text-1,#3f3d43); margin:8px 0 0; text-wrap:pretty;">Zippet pulls what you save across apps into one library, summarizes and tags it for you, and lets you find it by describing what you remember. Your library stays yours: you can export all of it, and we don't sell it or train third-party models on it.</p>
+            </div>
+
+            <section id="why" style="display:flex; flex-direction:column; gap:14px; scroll-margin-top:96px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">Why Zippet exists</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Most of us save things constantly: a LinkedIn post with the answer we needed, an X thread worth rereading, a YouTube explainer for later, a repo for a project we're planning. Then those saves scatter across Watch Later, bookmark bars, starred lists and "saved" tabs that nobody searches.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Saving was never the hard part. Finding it again three weeks later, when you remember the idea but not where you saw it, is. Each platform's own saved list is a flat pile you can't search, and most of them won't let you take your saves anywhere else.</p>
+            </section>
+
+            <section id="what" style="display:flex; flex-direction:column; gap:14px; scroll-margin-top:96px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">What it does</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Zippet gives everything you save one home. Import what you've already saved on Reddit, LinkedIn and in your browser, then save anything new in one click from the Chrome extension.</p>
+              <ul style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0; padding-left:22px; display:flex; flex-direction:column; gap:6px;">
+                <li><strong style="font-weight:600;">Understand:</strong> an AI summary and topic tags for each article, post or video, and collections that group related saves from different places.</li>
+                <li><strong style="font-weight:600;">Find:</strong> search by meaning, not just keywords, so "that article about better sleep" finds it even if you never knew the title.</li>
+                <li><strong style="font-weight:600;">Ask:</strong> ask your library questions in plain English and have it search, summarize and organize for you.</li>
+                <li><strong style="font-weight:600;">Take it with you:</strong> export to Notion, Obsidian, Readwise, Markdown, CSV, JSON or HTML, or reach your library from Claude, Cursor and Windsurf over MCP.</li>
+              </ul>
+            </section>
+
+            <section id="believe" style="display:flex; flex-direction:column; gap:14px; scroll-margin-top:96px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">What we believe</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;"><strong style="font-weight:600;">A library should be useful, not just tidy.</strong> Folders are fine, but the point is getting back to the right thing at the moment you need it.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;"><strong style="font-weight:600;">Your saves shouldn't be trapped.</strong> Everything you put into Zippet can come back out, with its summaries, tags and collections, whenever you want it.</p>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;"><strong style="font-weight:600;">Your data stays yours.</strong> We don't sell it, don't run ad trackers, and don't train third-party AI models on your library. The details are in our <a href="/privacy" style="text-decoration:underline; text-decoration-color:var(--color-border-strong,#c9c5c8);">privacy policy</a>.</p>
+            </section>
+
+            <section id="where" style="display:flex; flex-direction:column; gap:14px; scroll-margin-top:96px;">
+              <h2 style="font-size:28px; font-weight:600; letter-spacing:-0.8px; margin:0;">Where we are now</h2>
+              <p style="font-size:17px; line-height:1.7; color:var(--color-text-1,#3f3d43); margin:0;">Zippet is in final testing. The Chrome extension is in store review, and your library goes live as soon as it clears. <a href="/coming-soon" style="text-decoration:underline; text-decoration-color:var(--color-border-strong,#c9c5c8);">Here's what to expect at launch</a>.</p>
+            </section>
+          </article>
+        </div>
+
+      <Footer />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  /* The legal pages ship desktop-only; this page is new, so it collapses the
+     nav column on narrow screens rather than inheriting that gap. */
+  @media (max-width: 760px) {
+    .about-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
+    .about-nav { position: static !important; }
+  }
+</style>
