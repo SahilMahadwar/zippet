@@ -330,6 +330,9 @@ COPY_EDITS = [
     # footer blurb
     ("save online &mdash; organized for you, ready when you need it",
      "save online, organized for you and ready when you need it", 1),
+    # footer Company column: the artboard's "Blog" has no page; the guides do.
+    # FOOTER_TARGET sends "Guides" to /guides.
+    (">Blog</a>", ">Guides</a>", 1),
 ]
 
 
@@ -526,7 +529,7 @@ def retarget_legal(html, label, expected):
 FOOTER_TARGET = {
     'About': '/about',
     'Changelog': None,
-    'Blog': None,
+    'Guides': '/guides',
     'X / Twitter': None,   # the brand profile, once it exists
     'GitHub': None,        # the brand org, once it exists
     'Email us': None,      # mailto: the public contact address
