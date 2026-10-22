@@ -8,8 +8,8 @@
 title: How to Export Chrome Bookmarks (Computer and Phone)
 titleOverride: ""
 description: >-
-  Export your Chrome bookmarks to an HTML file in four clicks, get them off
-  your phone with sync, and import them into Firefox, Safari or Edge.
+  Export Chrome bookmarks to HTML in four clicks, get them off your phone
+  with sync, and import them into Firefox, Safari or Edge.
 
 canonical: ""
 routeOverride: ""
@@ -30,7 +30,7 @@ sitemap:
   include: true
   priority: 0.7
   changefreq: monthly
-  lastmod: "2026-10-21"
+  lastmod: "2026-10-22"
 
 structuredData:
   - discriminant: WebPage
@@ -39,7 +39,7 @@ structuredData:
     value:
       headline: How to export your Chrome bookmarks
       datePublished: "2026-10-21"
-      dateModified: "2026-10-21"
+      dateModified: "2026-10-22"
       authorName: Sahil Mahadwar
       image: ""
       section: Guides

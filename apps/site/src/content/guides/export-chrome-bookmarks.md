@@ -6,7 +6,7 @@ answer: >-
   on Mac), click the three-dot menu at the top right, and choose Export bookmarks.
   Chrome saves every bookmark and folder as a single HTML file that any other
   browser can import.
-updated: 2026-10-21
+updated: 2026-10-22
 limits:
   - Chrome only exports HTML. There is no built-in CSV, Markdown or JSON export, so getting your bookmarks into a spreadsheet or notes app takes a converter.
   - You can't export from Chrome on Android or iPhone. Turn on sync, then export from Chrome on a computer signed in to the same account.
@@ -34,9 +34,10 @@ The file holds every bookmark with its folder structure and the date you added i
 
 Chrome on Android and iPhone has no export option. The way around it is sync:
 
-1. In Chrome on your phone, tap your profile picture and make sure **Sync** (or **Bookmarks** under sync settings) is on.
-2. Sign in to Chrome on a computer with the same Google account and wait a minute for your bookmarks to appear.
-3. Follow the computer steps above to export.
+1. In Chrome on your phone, tap the **three-dot menu → Settings**, then tap your account name at the top.
+2. Make sure **Bookmarks** is turned on in the list of things saved to your Google Account. If you're signed out, tap **Save in account** first.
+3. Sign in to Chrome on a computer with the same Google account and wait a minute for your bookmarks to appear.
+4. Follow the computer steps above to export.
 
 ## Import the file into another browser
 
@@ -47,3 +48,22 @@ Every major browser reads Chrome's HTML export:
 - **Edge:** Settings → Profiles → Import browser data → Favorites or bookmarks HTML file.
 
 To move them into another Chrome profile, use **Import bookmarks** from the same three-dot menu in the Bookmark manager.
+
+## Export Chrome bookmarks to CSV, Markdown or JSON
+
+Chrome has no option for any format other than HTML. To get a spreadsheet, a notes-app list or structured data, you have two routes:
+
+- **Convert the HTML file.** Export as above, then run the file through a converter that turns each bookmark into a row with its title, URL, folder and date added.
+- **Use an extension.** Several Chrome Web Store extensions export straight to CSV or JSON. They need permission to read all your bookmarks, so check the reviews and the publisher first.
+
+<!-- TODO: link /tools/bookmarks-converter here once the converter ships. -->
+
+## Where Chrome stores your bookmarks
+
+Chrome also keeps your bookmarks in a file called `Bookmarks` (no extension) in your profile folder. It's JSON, so it's handy for scripts or for recovering bookmarks from an old drive:
+
+- **Windows:** `%LOCALAPPDATA%\Google\Chrome\User Data\Default\Bookmarks`
+- **Mac:** `~/Library/Application Support/Google/Chrome/Default/Bookmarks`
+- **Linux:** `~/.config/google-chrome/Default/Bookmarks`
+
+If you use more than one Chrome profile, replace `Default` with `Profile 1`, `Profile 2` and so on. Close Chrome before copying the file, and use the HTML export when you want something another browser can import.
