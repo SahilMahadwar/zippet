@@ -63,13 +63,13 @@ Order is by (volume × ease × fit). US volumes; global is typically 2–3× hig
 
 - [x] Search Console connected (through OpenSEO)
 - [ ] **301 redirect `http://` → `https://`** (Cloudflare: "Always Use HTTPS")
-- [ ] **Own the brand query.** Homepage title like "Zippet — AI bookmark manager for X, Reddit, LinkedIn & YouTube saves". Add `sameAs` links (X, GitHub, LinkedIn, Chrome Web Store, Product Hunt) to the `Organization` schema. Create those profiles with the same name and description, since they help Google tie "Zippet" to us.
+- [ ] **Own the brand query.** _(Title done Oct 21; `sameAs` waits on the profiles.)_ Homepage title like "Zippet — AI bookmark manager for X, Reddit, LinkedIn & YouTube saves". Add `sameAs` links (X, GitHub, LinkedIn, Chrome Web Store, Product Hunt) to the `Organization` schema. Create those profiles with the same name and description, since they help Google tie "Zippet" to us.
 - [ ] Add Bing Webmaster Tools (it can import from Search Console) and submit the sitemap
 - [ ] Waitlist form replaces `/coming-soon`; track signups per page (Plausible / Umami / GA4)
-- [ ] About page; remove the remaining `#` footer links (About, Changelog, Blog, Security)
-- [ ] Trim homepage meta description to under 160 chars; give `/terms` a real description
-- [ ] Blog / guides on the main domain (`/guides/...`), not a subdomain
-- [ ] Simple guide template: answer box, steps, screenshots, "the limits", CTA
+- [x] About page; remove the remaining `#` footer links (About, Changelog, Blog, Security) — `/about` live; links with no page yet are unlinked until they exist
+- [x] Trim homepage meta description to under 160 chars; give `/terms` a real description
+- [x] Blog / guides on the main domain (`/guides/...`), not a subdomain
+- [x] Simple guide template: answer box, steps, screenshots, "the limits", CTA — see `apps/site/src/content/guides/README.md`
 
 ### Phase 1 — Pre-launch pages (weeks 2–8, ~2 pages/week)
 

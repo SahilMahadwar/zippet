@@ -79,9 +79,12 @@ export function loadSeoIndex(): Record<string, SeoRecord> {
   const out: Record<string, SeoRecord> = {};
   if (!existsSync(dir)) return out;
 
-  for (const file of readdirSync(dir)) {
+  // Recursive, like the content collection's `**/*.{yml,yaml}` glob: a record
+  // at seo/guides/<slug>.yaml is the route /guides/<slug>. Without this the OG
+  // endpoint, sitemap data and audit never see nested records.
+  for (const file of readdirSync(dir, { recursive: true }) as string[]) {
     if (!file.endsWith('.yml') && !file.endsWith('.yaml')) continue;
-    const id = file.replace(/\.ya?ml$/, '');
+    const id = file.split(/[\\/]/).join('/').replace(/\.ya?ml$/, '');
     const record = withDefaults(readYaml(join(dir, file)));
     const path = normalizePath(record.routeOverride || routeIdToPath(id));
     out[path] = record;
